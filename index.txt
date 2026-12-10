@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ハングル習得スクリーンセーバー</title>
+    <!-- PWA / ホーム画面追加時の全画面アプリ化設定（iOS / Android対応） -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ハングル時計">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#09090b">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180">
+    <link id="pwa-manifest-link" rel="manifest">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #09090b;
+            color: #fafafa;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hangul-font {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .clock-font {
+            font-family: 'Space Grotesk', 'Outfit', sans-serif;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.06em;
+        }
+        /* オーブ（レベルアップする丸）の柔らかい発光アニメーション */
+        @keyframes orbPop {
+            0% { transform: scale(0.4); opacity: 0; }
+            70% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .orb-item {
+            animation: orbPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* 穏やかなアニメーション */
+        .fade-transition {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        /* スクロールバーの控えめなカスタマイズ */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col justify-between items-center p-4 sm:p-8 overflow-hidden relative selection:bg-zinc-800">
+
+    <!-- ① 上部エリア：スクリーンセーバー時計 ＆ GET pt・レベルアップする丸・復習カウント -->
+    <header class="w-full max-w-2xl flex flex-col items-center pt-1 sm:pt-3 z-10">
+        <!-- 時計表示（モダンで洗練されたフォント） -->
+        <div id="clock-container" class="text-center">
+            <div id="clock-time" class="clock-font text-4xl sm:text-5xl font-medium text-zinc-100 leading-none">00:00</div>
+            <div id="clock-date" class="text-xs sm:text-sm font-light tracking-widest text-zinc-500 mt-2">---</div>
+        </div>
+
+        <!-- プレミアムステータスバッジ（日付のすぐ下に配置） -->
+        <div class="mt-2.5 flex items-center justify-center">
+            <button id="plan-status-btn" class="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-zinc-800/90 bg-zinc-900/60 text-zinc-400 hover:text-amber-300 hover:border-amber-500/40 transition-all flex items-center gap-1.5">
+                <span id="plan-status-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+                <span id="plan-status-text">無料お試し版（全解放する ¥380）</span>
+            </button>
+        </div>
+
+        <!-- カテゴリー選択タブ（【超基本】【日常】【簡単なフレーズ】） -->
+        <div id="category-tabs" class="mt-3 flex items-center justify-center gap-1.5 bg-zinc-900/80 p-1 rounded-full border border-zinc-800/80">
+            <button data-cat="basic" class="cat-tab-btn px-3 py-1 rounded-full text-[11px] font-medium tracking-wider transition-all bg-zinc-800 text-zinc-100">
+                超基本
+            </button>
+            <button data-cat="daily" class="cat-tab-btn px-3 py-1 rounded-full text-[11px] font-medium tracking-wider transition-all text-zinc-500 hover:text-zinc-300 flex items-center gap-1">
+                <span>日常</span>
+                <span class="lock-badge text-[9px] text-amber-400/90">🔒</span>
+            </button>
+            <button data-cat="phrase" class="cat-tab-btn px-3 py-1 rounded-full text-[11px] font-medium tracking-wider transition-all text-zinc-500 hover:text-zinc-300 flex items-center gap-1">
+                <span>簡単なフレーズ</span>
+                <span class="lock-badge text-[9px] text-amber-400/90">🔒</span>
+            </button>
+        </div>
+
+        <!-- ステータス表示（【GET ◯pt】＆ 復習 0/5） -->
+        <div class="mt-3 flex flex-col items-center w-full">
+            <div class="flex items-center gap-3 text-xs font-medium tracking-wider">
+                <span id="points-display" class="text-emerald-300">GET 0pt</span>
+                <span class="text-zinc-700">|</span>
+                <span id="mistake-counter" class="text-rose-400">復習 0/5</span>
+            </div>
+
+            <!-- 獲得に応じて丸がどんどん増え、10個で中丸、100個で大丸へレベルアップする表示エリア -->
+            <div id="orb-collection" class="mt-2 min-h-[26px] max-w-md px-3 flex flex-wrap items-center justify-center gap-1.5">
+                <!-- JSで小丸(10pt)・中丸(100pt)・大丸(1000pt)を動的に描画 -->
+            </div>
+        </div>
+
+        <!-- 通知バナー（5問蓄積時や再チェックモード時に控えめに表示） -->
+        <div id="status-banner" class="mt-2 h-6 flex items-center justify-center">
+            <span id="status-banner-text" class="text-xs font-normal tracking-wider text-zinc-300 opacity-0 fade-transition"></span>
+        </div>
+    </header>
+
+    <!-- ② 中央エリア：メインハングル単語 ＆ 2段階GO / 2択選択 / 自動切替スピーカー -->
+    <main class="w-full max-w-xl flex-1 flex flex-col items-center justify-center my-auto z-10 px-2">
+        <!-- 再チェックモードの残り問数表示 -->
+        <div id="recheck-badge" class="hidden mb-4 px-3.5 py-1 rounded-full bg-zinc-900/90 border border-amber-500/35 text-[11px] tracking-[0.18em] text-amber-300/90 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>LEVEL UP <span class="text-zinc-500 mx-1">|</span> 残り <span id="recheck-remaining" class="clock-font text-zinc-100 font-semibold">5</span> 問</span>
+        </div>
+
+        <!-- 単語カード表示 -->
+        <div id="word-display-area" class="w-full flex flex-col items-center text-center">
+            <!-- ハングル単語（最初はこれだけを表示） -->
+            <div id="word-hangul" class="hangul-font text-4xl sm:text-6xl font-normal tracking-tight text-zinc-100 mb-3 transition-all duration-300 leading-tight">
+                안녕하세요
+            </div>
+
+            <!-- 読み方（GO 1回目 または 自動切替2秒後に表示） -->
+            <div id="word-reading" class="text-base sm:text-lg font-light tracking-widest text-zinc-400 h-7 opacity-0 transition-opacity duration-300">
+                アンニョンハセヨ
+            </div>
+
+            <!-- 自動切替モード用：単語の意味表示（読み方の2秒後に表示） -->
+            <div id="auto-word-meaning" class="text-lg sm:text-xl font-normal tracking-wider text-emerald-300/90 h-8 mt-1 opacity-0 transition-opacity duration-300 hidden">
+                こんにちは
+            </div>
+        </div>
+
+        <!-- 自動切替ON時専用レイアウト：中央スピーカーアイコン（タップでミュート切替） -->
+        <div id="auto-speaker-container" class="hidden mt-6 flex flex-col items-center justify-center">
+            <button id="speaker-mute-btn" class="w-16 h-16 rounded-full bg-zinc-900/90 border border-zinc-700/80 hover:border-zinc-500 flex items-center justify-center text-zinc-200 shadow-lg active:scale-95 transition-all" aria-label="ミュート切り替え">
+                <!-- 音声ONアイコン -->
+                <svg id="speaker-icon-on" class="w-7 h-7 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.54 8.46a5 5 0 010 7.07"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.07 4.93a10 10 0 010 14.14"></path>
+                </svg>
+                <!-- 音声ミュートアイコン -->
+                <svg id="speaker-icon-off" class="w-7 h-7 text-rose-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M23 9l-6 6"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 9l6 6"></path>
+                </svg>
+            </button>
+            <span id="speaker-status-label" class="mt-2.5 text-[11px] tracking-widest text-zinc-400">
+                音声ON（タップでミュート）
+            </span>
+        </div>
+
+        <!-- インタラクションエリア（手動モード：GOボタン → 2択選択ボタンへ切り替え） -->
+        <div id="interaction-container" class="w-full max-w-md mt-7 flex flex-col items-center">
+            <!-- ステップ1 & 2: GOボタン -->
+            <button id="go-btn" class="w-36 h-12 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-100 text-sm font-medium tracking-[0.2em] shadow-sm active:scale-95 transition-all flex items-center justify-center">
+                GO
+            </button>
+
+            <!-- ステップ3: 2択ボタン（最初は非表示） -->
+            <div id="choices-container" class="hidden w-full flex flex-col gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                    <button id="choice-btn-0" class="choice-btn py-3.5 px-5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-zinc-800 hover:border-zinc-700 text-zinc-200 text-sm sm:text-base font-normal tracking-wide transition-all active:scale-[0.98] text-center">
+                        選択肢1
+                    </button>
+                    <button id="choice-btn-1" class="choice-btn py-3.5 px-5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-zinc-800 hover:border-zinc-700 text-zinc-200 text-sm sm:text-base font-normal tracking-wide transition-all active:scale-[0.98] text-center">
+                        選択肢2
+                    </button>
+                </div>
+
+                <!-- 初心者向けガイドテキスト ＆ 復習に追加ボタン -->
+                <div id="manual-review-row" class="flex items-center justify-end gap-2 pt-1.5 px-1">
+                    <button id="next-word-manual-btn" type="button" class="text-[11px] tracking-wider text-zinc-500 transition-colors py-1 cursor-default">
+                        選択してください
+                    </button>
+                    <button id="send-to-review-btn" class="text-[11px] tracking-wider text-rose-300/90 hover:text-rose-200 px-3 py-1 rounded-full bg-rose-950/30 border border-rose-500/30 transition-colors">
+                        復習に追加
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 完了メッセージエリア（復習完了時などに表示） -->
+        <div id="complete-message-area" class="hidden flex-col items-center text-center mt-4">
+            <p id="complete-title" class="text-lg sm:text-xl font-normal tracking-widest text-zinc-200 mb-6">
+                よし！　次へ行こう!
+            </p>
+            <button id="continue-practice-btn" class="px-6 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs tracking-widest text-zinc-400 hover:text-zinc-200 transition-colors">
+                つづけて学習する
+            </button>
+        </div>
+
+        <!-- レベルアップ導入画面（復習ボックスに5個たまった時に表示・モダンデザイン） -->
+        <div id="levelup-intro-area" class="hidden flex-col items-center text-center my-4 px-8 py-7 rounded-2xl bg-gradient-to-b from-zinc-900/95 to-zinc-950/95 border border-amber-500/30 shadow-[0_12px_40px_rgba(0,0,0,0.65),0_0_25px_rgba(245,158,11,0.12)] relative overflow-hidden fade-transition">
+            <div class="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-40 h-20 bg-amber-400/15 blur-2xl rounded-full"></div>
+            <span class="clock-font text-[10px] font-semibold tracking-[0.35em] uppercase text-amber-400/90 mb-2">
+                REVIEW SESSION
+            </span>
+            <h3 class="clock-font text-2xl sm:text-3xl font-semibold tracking-[0.22em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400">
+                LEVEL UP
+            </h3>
+            <div class="w-8 h-[1px] bg-amber-500/40 my-3"></div>
+            <p class="text-xs sm:text-sm font-light tracking-[0.2em] text-zinc-300">
+                間違えた5問をクリアしよう
+            </p>
+        </div>
+    </main>
+
+    <!-- ③ 下部エリア：最小限のコントロール（学びのログ ＆ 自動切替） -->
+    <footer class="w-full max-w-2xl flex items-center justify-center gap-3 sm:gap-5 pb-1 sm:pb-2 z-10 text-xs text-zinc-500">
+        <!-- 学びのログボタン（右の自動切替と同じピル型デザイン） -->
+        <button id="open-daily-btn" class="flex items-center gap-2 px-4 py-2 rounded-full border border-zinc-800/90 bg-zinc-900/70 hover:bg-zinc-800/80 text-zinc-300 text-xs sm:text-sm font-medium tracking-wider transition-all">
+            <span>学びのログ</span>
+        </button>
+
+        <!-- 自動切替モード（大きめボタン・2秒間隔フロー） -->
+        <button id="auto-mode-btn" class="flex items-center gap-2 px-4 py-2 rounded-full border border-zinc-800/90 bg-zinc-900/70 hover:bg-zinc-800/80 text-zinc-300 text-xs sm:text-sm font-medium tracking-wider transition-all">
+            <span id="auto-mode-dot" class="w-2 h-2 rounded-full bg-zinc-600 transition-colors"></span>
+            <span id="auto-mode-label">自動切替: OFF</span>
+        </button>
+    </footer>
+
+    <!-- 【学びのログ】モーダル（韓国へGO距離可視化 ＋ 1ヶ月間の日別ポイントログ） -->
+    <div id="daily-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 fade-transition">
+        <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <!-- モーダルヘッダー -->
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80 shrink-0">
+                <div>
+                    <h2 class="text-sm sm:text-base font-medium tracking-wider text-zinc-100">学びのログ</h2>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">1pt ＝ 1m 換算で韓国へ近づく旅</p>
+                </div>
+                <button id="close-daily-btn" class="p-1.5 text-zinc-500 hover:text-zinc-300 rounded-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 【メインビジュアル】「韓国へGO」スタイリッシュ航路カード -->
+            <div class="mt-3.5 p-5 rounded-2xl bg-gradient-to-br from-zinc-950 via-zinc-900/95 to-emerald-950/30 border border-emerald-500/25 shadow-[0_10px_30px_rgba(0,0,0,0.45)] relative overflow-hidden shrink-0">
+                <!-- 背景の控えめな光彩エフェクト -->
+                <div class="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-emerald-500/10 blur-2xl"></div>
+                <div class="pointer-events-none absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-cyan-500/10 blur-2xl"></div>
+
+                <!-- 上段：タイトル＆累計距離バッジ -->
+                <div class="flex items-center justify-between mb-3.5 relative z-10">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold tracking-widest text-emerald-300">
+                            VOYAGE
+                        </span>
+                        <span class="text-xs sm:text-sm font-medium tracking-wider text-zinc-100">
+                            🇰🇷 韓国へGO
+                        </span>
+                    </div>
+                    <span id="journey-total-pt" class="clock-font text-xs font-medium text-emerald-300 bg-zinc-950/80 px-2.5 py-1 rounded-full border border-zinc-800">
+                        トータル 0pt (0m)
+                    </span>
+                </div>
+
+                <!-- ルート選択タブ（①福岡→プサン / ②東京→プサン） -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-950/90 border border-zinc-800/90 mb-5 relative z-10">
+                    <button id="route-fukuoka-btn" class="py-1.5 px-2 rounded-lg text-[10px] font-medium tracking-wider transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        ① 福岡 → プサン (210km)
+                    </button>
+                    <button id="route-tokyo-btn" class="py-1.5 px-2 rounded-lg text-[10px] font-medium tracking-wider transition-all text-zinc-400 hover:text-zinc-200 border border-transparent flex items-center justify-center gap-1">
+                        <span>② 東京 → プサン (981km)</span>
+                        <span id="tokyo-route-lock" class="text-[9px] text-amber-400">🔒</span>
+                    </button>
+                </div>
+
+                <!-- 中央メイン：進捗パーセント＆航路ライン -->
+                <div class="relative z-10">
+                    <!-- 大きな達成率表示 -->
+                    <div class="flex items-baseline justify-between mb-2">
+                        <span class="text-[10px] tracking-widest text-zinc-400 uppercase">Progress</span>
+                        <span id="journey-percent-label" class="clock-font text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300 leading-none">
+                            0.00%
+                        </span>
+                    </div>
+
+                    <!-- 航路プログレスビジュアル（スペース拡大＆発光デザイン） -->
+                    <div class="relative pt-7 pb-2">
+                        <!-- 移動する船アイコン（光彩付き） -->
+                        <div id="journey-ship-marker" class="absolute top-0 -translate-x-1/2 transition-all duration-500 flex flex-col items-center" style="left: 4%;">
+                            <span class="text-lg drop-shadow-[0_0_8px_rgba(52,211,153,0.7)]">🚢</span>
+                        </div>
+                        <!-- プログレスバー -->
+                        <div class="w-full h-3 bg-zinc-950 rounded-full p-0.5 border border-zinc-800/90 overflow-hidden">
+                            <div id="journey-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 rounded-full shadow-[0_0_12px_rgba(52,211,153,0.6)] transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                        <!-- 出発地と到着地ラベル -->
+                        <div class="flex items-center justify-between text-xs font-medium text-zinc-300 mt-2.5">
+                            <span id="journey-start-label" class="flex items-center gap-1">🇯🇵 福岡</span>
+                            <span class="text-[10px] tracking-[0.25em] text-zinc-600">••••••</span>
+                            <span class="flex items-center gap-1 text-emerald-200">🇰🇷 プサン</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下段：残り距離メッセージ -->
+                <div id="journey-remaining-text" class="mt-3 pt-3 border-t border-zinc-800/80 text-xs text-center text-zinc-200 tracking-wide relative z-10">
+                    プサンまで あと 210.000 km（210,000 m）
+                </div>
+            </div>
+
+            <!-- 1ヶ月ログの月切り替えヘッダー -->
+            <div class="mt-4 mb-2 flex items-center justify-between px-1 shrink-0">
+                <button id="prev-month-btn" class="px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-[11px] text-zinc-300">
+                    ◀ 前月
+                </button>
+                <div class="text-center">
+                    <span id="log-month-title" class="text-xs sm:text-sm font-medium tracking-wider text-zinc-100">2026年 12月</span>
+                    <span id="log-month-subtotal" class="block text-[10px] text-emerald-300/90">月間合計: 0pt</span>
+                </div>
+                <button id="next-month-btn" class="px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-[11px] text-zinc-300">
+                    次月 ▶
+                </button>
+            </div>
+
+            <!-- 1ヶ月間の日別ポイントログリスト（今日は大きく・今日以外は小さくメリハリ表示） -->
+            <div id="monthly-log-list" class="space-y-1 overflow-y-auto pr-1 flex-1 min-h-[100px]">
+                <!-- JSで1日〜末日のログを動的に挿入 -->
+            </div>
+
+            <!-- 機種変更・バックアップ引き継ぎエリア -->
+            <div class="mt-3 pt-2.5 border-t border-zinc-800/80 shrink-0">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] text-zinc-400">学習データの引き継ぎ・バックアップ</span>
+                    <div class="flex items-center gap-1.5">
+                        <button id="export-backup-btn" class="px-2.5 py-1 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[10px] text-zinc-200 border border-zinc-700/70 transition-colors">
+                            コード発行
+                        </button>
+                        <button id="toggle-import-btn" class="px-2.5 py-1 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[10px] text-zinc-200 border border-zinc-700/70 transition-colors">
+                            復元する
+                        </button>
+                    </div>
+                </div>
+                <div id="backup-io-box" class="hidden mt-2 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+                    <p id="backup-io-desc" class="text-[10px] text-zinc-400 leading-relaxed"></p>
+                    <textarea id="backup-code-input" rows="2" class="w-full p-2 rounded-lg bg-zinc-900 border border-zinc-700/80 text-[10px] text-zinc-200 font-mono focus:outline-none focus:border-emerald-500/50" placeholder="ここに引き継ぎコードを貼り付け"></textarea>
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="backup-feedback" class="text-[10px] text-emerald-300"></span>
+                        <button id="backup-action-btn" class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-medium text-emerald-300 hover:bg-emerald-500/30">
+                            コピーする
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- フッター -->
+            <div class="mt-2.5 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between shrink-0">
+                <span class="text-[10px] text-zinc-500">毎日コツコツ韓国へ近づこう！</span>
+                <button id="modal-done-btn" class="px-4 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition-colors">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 【プレミアム買い切り（380円）全解放モーダル】 -->
+    <div id="premium-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50 fade-transition">
+        <div class="w-full max-w-sm bg-zinc-900 border border-amber-500/30 rounded-2xl p-5 shadow-2xl flex flex-col">
+            <div class="flex items-start justify-between mb-3">
+                <div>
+                    <span class="inline-block text-[9px] font-medium tracking-widest uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
+                        PREMIUM PASS・買い切り
+                    </span>
+                    <h2 class="text-base font-medium tracking-wider text-zinc-100">ハングル習得 全解放パック</h2>
+                </div>
+                <button id="close-premium-btn" class="p-1.5 text-zinc-500 hover:text-zinc-300 rounded-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-xs text-zinc-400 leading-relaxed mb-3.5">
+                1回のお支払いでずっと使える買い切りプランです。月額課金なしで、すべての単語と韓国への旅ルートが解放されます。
+            </p>
+
+            <!-- 特典リスト -->
+            <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800/90 space-y-2.5 mb-4">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-emerald-400 text-xs mt-0.5">✓</span>
+                    <div>
+                        <p class="text-xs font-medium text-zinc-200">全600語・フレーズ完全解放</p>
+                        <p class="text-[10px] text-zinc-500">「日常 200語」「簡単なフレーズ 200語」がすべて学習可能に</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="text-emerald-400 text-xs mt-0.5">✓</span>
+                    <div>
+                        <p class="text-xs font-medium text-zinc-200">東京 → プサン（981km）ルート解放</p>
+                        <p class="text-[10px] text-zinc-500">ロングジャーニーモードで長期学習の達成感を可視化</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="text-emerald-400 text-xs mt-0.5">✓</span>
+                    <div>
+                        <p class="text-xs font-medium text-zinc-200">学習データの引き継ぎ・バックアップ</p>
+                        <p class="text-[10px] text-zinc-500">機種変更時も累計ptと1ヶ月ログを安全に復元</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 購入ボタン（380円買い切り） -->
+            <div id="purchase-action-area" class="space-y-3">
+                <button id="buy-premium-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500/90 to-yellow-500/90 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-semibold text-xs tracking-wider shadow-lg shadow-amber-500/10 active:scale-[0.98] transition-all flex items-center justify-between">
+                    <span>買い切りで全解放する</span>
+                    <span class="clock-font text-sm font-bold">¥380 <span class="text-[10px] font-normal">(税込)</span></span>
+                </button>
+
+                <!-- ライセンスキー（合言葉）での解放フォーム -->
+                <div class="pt-2.5 border-t border-zinc-800/80">
+                    <p class="text-[10px] text-zinc-500 mb-1.5">購入済みの方（ライセンスキーをお持ちの方）</p>
+                    <div class="flex gap-1.5">
+                        <input id="license-key-input" type="text" placeholder="合言葉を入力 (例: HANGUL380)" class="flex-1 px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50">
+                        <button id="activate-key-btn" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 border border-zinc-700/80 transition-colors">
+                            解除
+                        </button>
+                    </div>
+                    <p id="license-feedback" class="text-[10px] mt-1.5 min-h-[14px] text-amber-300"></p>
+                </div>
+            </div>
+
+            <!-- すでに全解放済みのときの表示（販売テスト用の状態切替付き） -->
+            <div id="already-unlocked-area" class="hidden space-y-3 text-center py-2">
+                <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30">
+                    <p class="text-xs font-medium text-emerald-300">✨ プレミアム全解放済みです</p>
+                    <p class="text-[10px] text-zinc-400 mt-1">すべてのカテゴリー（600語）とルートをご利用いただけます。</p>
+                </div>
+                <button id="reset-free-demo-btn" class="text-[10px] text-zinc-500 hover:text-zinc-300 underline">
+                    [販売テスト用] 無料お試し版の状態に戻す
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. カテゴリー別 韓国語データベース（各200語・計600語）
+        // ==========================================
+        const RAW_VOCAB_BY_CATEGORY = {
+            // 【超基本】200語
+            basic: [
+                ["안녕하세요", "アンニョンハセヨ", "こんにちは"], ["감사합니다", "カムサハムニダ", "ありがとうございます"],
+                ["죄송합니다", "チェソンハムニダ", "申し訳ありません"], ["네", "ネ", "はい"],
+                ["아니요", "アニヨ", "いいえ"], ["사랑해요", "サランヘヨ", "愛しています"],
+                ["주세요", "ジュセヨ", "ください"], ["얼마예요?", "オルマエヨ？", "いくらですか？"],
+                ["맛있어요", "マシッソヨ", "美味しいです"], ["좋아요", "チョアヨ", "良いです"],
+                ["싫어요", "シロヨ", "嫌です"], ["괜찮아요", "ケンチャナヨ", "大丈夫です"],
+                ["잠시만요", "チャムシマンニョ", "少々お待ちください"], ["여기요", "ヨギヨ", "すみません（店員を呼ぶ時）"],
+                ["화장실", "ファジャンシル", "トイレ"], ["물", "ムル", "水"],
+                ["밥", "パプ", "ご飯"], ["커피", "コピ", "コーヒー"],
+                ["맥주", "メクチュ", "ビール"], ["소주", "ソジュ", "焼酎"],
+                ["고기", "コギ", "肉"], ["김치", "キムチ", "キムチ"],
+                ["라면", "ラミョン", "ラーメン"], ["빵", "パン", "パン"],
+                ["우유", "ウユ", "牛乳"], ["차", "チャ", "お茶／車"],
+                ["사과", "サグァ", "りんご"], ["딸기", "ッタルギ", "いちご"],
+                ["바나나", "バナナ", "バナナ"], ["포도", "ポド", "ぶどう"],
+                ["오늘", "オヌル", "今日"], ["내일", "ネイル", "明日"],
+                ["어제", "オジェ", "昨日"], ["지금", "チグム", "今"],
+                ["아침", "アチム", "朝"], ["점심", "チョムシム", "昼"],
+                ["저녁", "チョニョク", "夜・夕方"], ["시간", "シガン", "時間"],
+                ["하루", "ハル", "一日"], ["주말", "チュマル", "週末"],
+                ["월요일", "ウォリョイル", "月曜日"], ["화요일", "ファヨイル", "火曜日"],
+                ["수요일", "スヨイル", "水曜日"], ["목요일", "モギョイル", "木曜日"],
+                ["금요일", "クミョイル", "金曜日"], ["토요일", "トヨイル", "土曜日"],
+                ["일요일", "イリョイル", "日曜日"], ["봄", "ポム", "春"],
+                ["여름", "ヨルム", "夏"], ["가을", "カウル", "秋"],
+                ["겨울", "キョウル", "冬"], ["날씨", "ナルッシ", "天気"],
+                ["비", "ピ", "雨"], ["눈", "ヌン", "雪／目"],
+                ["바람", "パラム", "風"], ["하늘", "ハヌル", "空"],
+                ["바다", "パダ", "海"], ["산", "サン", "山"],
+                ["꽃", "ッコッ", "花"], ["나무", "ナム", "木"],
+                ["집", "チプ", "家"], ["방", "パン", "部屋"],
+                ["학교", "ハッキョ", "学校"], ["회사", "フェサ", "会社"],
+                ["병원", "ピョンウォン", "病院"], ["은행", "ウネン", "銀行"],
+                ["약국", "ヤックク", "薬局"], ["편의점", "ピョニジョム", "コンビニ"],
+                ["카페", "カペ", "カフェ"], ["식당", "シクタン", "食堂"],
+                ["공항", "コンハン", "空港"], ["역", "ヨク", "駅"],
+                ["호텔", "ホテル", "ホテル"], ["가게", "カゲ", "店"],
+                ["시장", "シジャン", "市場"], ["백화점", "ペックァジョム", "デパート"],
+                ["영화관", "ヨンファグァン", "映画館"], ["공원", "コンウォン", "公園"],
+                ["길", "キル", "道"], ["문", "ムン", "ドア"],
+                ["나", "ナ", "私"], ["너", "ノ", "君・あなた"],
+                ["우리", "ウリ", "私たち"], ["친구", "チング", "友達"],
+                ["가족", "カジョク", "家族"], ["엄마", "オンマ", "お母さん"],
+                ["아빠", "アッパ", "お父さん"], ["언니", "オンニ", "お姉さん（女性から）"],
+                ["오빠", "オッパ", "お兄さん（女性から）"], ["누나", "ヌナ", "お姉さん（男性から）"],
+                ["형", "ヒョン", "お兄さん（男性から）"], ["동생", "トンセン", "弟・妹"],
+                ["아기", "アギ", "赤ちゃん"], ["선생님", "ソンセンニム", "先生"],
+                ["학생", "ハクセン", "学生"], ["사람", "サラム", "人"],
+                ["남자", "ナムジャ", "男"], ["여자", "ヨジャ", "女"],
+                ["아이", "アイ", "子ども"], ["어른", "オルン", "大人"],
+                ["머리", "モリ", "頭・髪"], ["얼굴", "オルグル", "顔"],
+                ["코", "コ", "鼻"], ["입", "イプ", "口"],
+                ["귀", "クィ", "耳"], ["손", "ソン", "手"],
+                ["발", "パル", "足"], ["마음", "マウム", "心"],
+                ["몸", "モム", "体"], ["목", "モク", "首・喉"],
+                ["옷", "オッ", "服"], ["신발", "シンバル", "靴"],
+                ["가방", "カバン", "かばん"], ["안경", "アンギョン", "眼鏡"],
+                ["모자", "モジャ", "帽子"], ["시계", "シゲ", "時計"],
+                ["우산", "ウサン", "傘"], ["돈", "トン", "お金"],
+                ["카드", "カドゥ", "カード"], ["전화", "チョヌァ", "電話"],
+                ["핸드폰", "ヘンドゥポン", "携帯電話"], ["컴퓨터", "コンピュト", "パソコン"],
+                ["사진", "サジン", "写真"], ["노래", "ノレ", "歌"],
+                ["영화", "ヨンファ", "映画"], ["책", "チェク", "本"],
+                ["이름", "イルム", "名前"], ["나이", "ナイ", "年齢"],
+                ["생일", "センイル", "誕生日"], ["선물", "ソンムル", "プレゼント"],
+                ["여행", "ヨヘン", "旅行"], ["휴가", "ヒュガ", "休暇"],
+                ["일", "イル", "仕事・こと"], ["공부", "コンブ", "勉強"],
+                ["운동", "ウンドン", "運動"], ["약속", "ヤクソク", "約束"],
+                ["생각", "センガク", "考え"], ["이야기", "イヤギ", "話"],
+                ["문제", "ムンジェ", "問題"], ["이유", "イユ", "理由"],
+                ["하나", "ハナ", "1つ"], ["둘", "トゥル", "2つ"],
+                ["셋", "セッ", "3つ"], ["넷", "ネッ", "4つ"],
+                ["다섯", "タソッ", "5つ"], ["일", "イル", "1（漢数詞）"],
+                ["이", "イ", "2（漢数詞）"], ["삼", "サム", "3（漢数詞）"],
+                ["사", "サ", "4（漢数詞）"], ["오", "オ", "5（漢数詞）"],
+                ["십", "シプ", "10"], ["백", "ペク", "100"],
+                ["천", "チョン", "1000"], ["만", "マン", "1万"],
+                ["크다", "クダ", "大きい"], ["작다", "チャクタ", "小さい"],
+                ["많다", "マンタ", "多い"], ["적다", "チョクタ", "少ない"],
+                ["높다", "ノプタ", "高い"], ["낮다", "ナッタ", "低い"],
+                ["길다", "キルダ", "長い"], ["짧다", "ッチャルタ", "短い"],
+                ["빠르다", "ッパルダ", "速い"], ["느리다", "ヌリダ", "遅い"],
+                ["덥다", "トプタ", "暑い"], ["춥다", "チュプタ", "寒い"],
+                ["따뜻하다", "ッタットゥタダ", "暖かい"], ["시원하다", "シウォナダ", "涼しい"],
+                ["어렵다", "オリョプタ", "難しい"], ["쉽다", "シュイプタ", "簡単だ"],
+                ["비싸다", "ピッサダ", "高い（値段）"], ["싸다", "ッサダ", "安い"],
+                ["예쁘다", "イェップダ", "きれいだ・可愛い"], ["멋있다", "モシッタ", "かっこいい"],
+                ["재미있다", "チェミイッタ", "面白い"], ["심심하다", "シムシマダ", "退屈だ"],
+                ["바쁘다", "パップダ", "忙しい"], ["한가하다", "ハンガハダ", "暇だ"],
+                ["피곤하다", "ピゴナダ", "疲れた"], ["아프다", "アプダ", "痛い・具合が悪い"],
+                ["기쁘다", "キップダ", "嬉しい"], ["슬프다", "スルプダ", "悲しい"],
+                ["행복하다", "ヘンボカダ", "幸せだ"], ["화나다", "ファナダ", "怒る"],
+                ["가다", "カダ", "行く"], ["오다", "オダ", "来る"],
+                ["먹다", "モクタ", "食べる"], ["마시다", "マシダ", "飲む"],
+                ["보다", "ポダ", "見る"], ["듣다", "トゥッタ", "聞く"],
+                ["말하다", "マラダ", "話す"], ["읽다", "イクタ", "読む"],
+                ["쓰다", "ッスダ", "書く・使う"], ["사다", "サダ", "買う"],
+                ["주다", "チュダ", "あげる"], ["받다", "パッタ", "もらう"],
+                ["자다", "チャダ", "寝る"], ["일어나다", "イロナダ", "起きる"],
+                ["만나다", "マンナダ", "会う"], ["알다", "アルダ", "知る・わかる"]
+            ],
+
+            // 【日常】200語
+            daily: [
+                ["출근", "チュルグン", "出勤"], ["퇴근", "トェグン", "退勤"],
+                ["야근", "ヤグン", "残業"], ["회의", "フェイ", "会議"],
+                ["점심시간", "チョムシムシガン", "昼休み"], ["월급", "ウォルグプ", "給料"],
+                ["휴식", "ヒュシク", "休憩"], ["일정", "イルチョン", "スケジュール"],
+                ["준비", "チュンビ", "準備"], ["계획", "キェフェク", "計画"],
+                ["목표", "モクピョ", "目標"], ["성공", "ソンゴン", "成功"],
+                ["실패", "シルペ", "失敗"], ["노력", "ノリョク", "努力"],
+                ["경험", "キョンホム", "経験"], ["습관", "スックァン", "習慣"],
+                ["기억", "キオク", "記憶"], ["비밀", "ピミル", "秘密"],
+                ["거짓말", "コジンマル", "嘘"], ["진심", "チンシム", "本心"],
+                ["걱정", "コクチョン", "心配"], ["기대", "キデ", "期待"],
+                ["실망", "シルマン", "失望"], ["후회", "フフェ", "後悔"],
+                ["감동", "カムドン", "感動"], ["스트레스", "ストゥレス", "ストレス"],
+                ["기분", "キブン", "気分"], ["성격", "ソンギョク", "性格"],
+                ["취미", "チュイミ", "趣味"], ["특기", "トゥッキ", "特技"],
+                ["요리", "ヨリ", "料理"], ["설거지", "ソルゴジ", "皿洗い"],
+                ["청소", "チョンソ", "掃除"], ["빨래", "ッパルレ", "洗濯"],
+                ["쓰레기", "ッスレギ", "ゴミ"], ["재활용", "チェファリョン", "リサイクル"],
+                ["이사", "イサ", "引っ越し"], ["월세", "ウォルセ", "家賃"],
+                ["전기", "チョンギ", "電気"], ["수도", "スド", "水道"],
+                ["가스", "カス", "ガス"], ["냉장고", "ネンジャンゴ", "冷蔵庫"],
+                ["세탁기", "セタッキ", "洗濯機"], ["에어컨", "エオコン", "エアコン"],
+                ["침대", "チムデ", "ベッド"], ["이불", "イブル", "布団"],
+                ["베개", "ペゲ", "枕"], ["거울", "コウル", "鏡"],
+                ["수건", "スゴン", "タオル"], ["칫솔", "チッソル", "歯ブラシ"],
+                ["치약", "チヤク", "歯磨き粉"], ["비누", "ピヌ", "石鹸"],
+                ["샴푸", "シャンプ", "シャンプー"], ["화장품", "ファジャンプム", "化粧品"],
+                ["로션", "ロション", "化粧水・乳液"], ["선크림", "ソンクリム", "日焼け止め"],
+                ["미용실", "ミヨンシル", "美容院"], ["다이어트", "ダイオトゥ", "ダイエット"],
+                ["건강", "コンガン", "健康"], ["감기", "カムギ", "風邪"],
+                ["열", "ヨル", "熱"], ["기침", "キチム", "咳"],
+                ["두통", "トゥトン", "頭痛"], ["약", "ヤク", "薬"],
+                ["주사", "チュサ", "注射"], ["검사", "コムサ", "検査"],
+                ["예약", "イェヤク", "予約"], ["취소", "チュイソ", "キャンセル"],
+                ["변경", "ピョンギョン", "変更"], ["확인", "ファギン", "確認"],
+                ["안내", "アンネ", "案内"], ["설명", "ソルミョン", "説明"],
+                ["질문", "チルムン", "質問"], ["대답", "テダプ", "返事"],
+                ["부탁", "プタク", "お願い"], ["거절", "コジョル", "断り"],
+                ["사과", "サグァ", "謝罪"], ["칭찬", "チンチャン", "褒めること"],
+                ["인사", "インサ", "挨拶"], ["소개", "ソゲ", "紹介"],
+                ["연락", "ヨルラク", "連絡"], ["문자", "ムンジャ", "メッセージ"],
+                ["통화", "トンファ", "通話"], ["번호", "ポノ", "番号"],
+                ["주소", "チュソ", "住所"], ["우편", "ウピョン", "郵便"],
+                ["택배", "テクペ", "宅配便"], ["배달", "ペダル", "配達"],
+                ["포장", "ポジャン", "テイクアウト・包装"], ["영수증", "ヨンスジュン", "レシート"],
+                ["할인", "ハリン", "割引"], ["무료", "ムリョ", "無料"],
+                ["유료", "ユリョ", "有料"], ["현금", "ヒョングム", "現金"],
+                ["계산", "キェサン", "会計"], ["잔돈", "チャンドン", "お釣り"],
+                ["교환", "キョファン", "交換"], ["환불", "ファンブル", "返金"],
+                ["지하철", "チハチョル", "地下鉄"], ["버스", "ポス", "バス"],
+                ["택시", "テクシ", "タクシー"], ["기차", "キチャ", "列車"],
+                ["비행기", "ピヘンギ", "飛行機"], ["자전거", "チャジョンゴ", "自転車"],
+                ["운전", "ウンジョン", "運転"], ["주차", "チュチャ", "駐車"],
+                ["신호등", "シノドゥン", "信号機"], ["횡단보도", "フェンダンボド", "横断歩道"],
+                ["사거리", "サゴリ", "交差点"], ["출구", "チュルグ", "出口"],
+                ["입구", "イプク", "入口"], ["환승", "ファンスン", "乗り換え"],
+                ["노선", "ノソン", "路線"], ["표", "ピョ", "切符・チケット"],
+                ["여권", "ヨックォン", "パスポート"], ["짐", "チム", "荷物"],
+                ["지도", "チド", "地図"], ["관광", "クァングァン", "観光"],
+                ["맛집", "マッチプ", "美味しい店"], ["메뉴", "メニュ", "メニュー"],
+                ["주문", "チュムン", "注文"], ["추천", "チュチョン", "おすすめ"],
+                ["반찬", "パンチャン", "おかず"], ["국", "クク", "スープ"],
+                ["찌개", "ッチゲ", "鍋料理・チゲ"], ["비빔밥", "ピビンバプ", "ビビンバ"],
+                ["불고기", "プルゴギ", "プルコギ"], ["삼겹살", "サムギョプサル", "サムギョプサル"],
+                ["떡볶이", "ットッポッキ", "トッポッキ"], ["김밥", "キンパプ", "韓国海苔巻き"],
+                ["치킨", "チキン", "フライドチキン"], ["빙수", "ピンス", "かき氷"],
+                ["디저트", "ディジョトゥ", "デザート"], ["간식", "カンシク", "おやつ"],
+                ["매운맛", "メウンマッ", "辛口"], ["단맛", "タンマッ", "甘味"],
+                ["짠맛", "ッチャンマッ", "塩味"], ["신맛", "シンマッ", "酸味"],
+                ["쓴맛", "ッスンマッ", "苦味"], ["싱겁다", "シンゴプタ", "味が薄い"],
+                ["배고프다", "ペゴプダ", "お腹が空いた"], ["배부르다", "ペブルダ", "お腹がいっぱいだ"],
+                ["목마르다", "モンマルダ", "喉が渇いた"], ["졸리다", "チョルリダ", "眠い"],
+                ["귀찮다", "クィチャンタ", "面倒くさい"], ["부럽다", "プロプタ", "羨ましい"],
+                ["부끄럽다", "プックロプタ", "恥ずかしい"], ["무섭다", "ムソプタ", "怖い"],
+                ["놀라다", "ノルラダ", "驚く"], ["웃다", "ウッタ", "笑う"],
+                ["울다", "ウルダ", "泣く"], ["화해하다", "ファヘアダ", "仲直りする"],
+                ["싸우다", "ッサウダ", "喧嘩する"], ["도와주다", "トワジュダ", "手伝う"],
+                ["가르치다", "カルチダ", "教える"], ["배우다", "ペウダ", "習う"],
+                ["잊어버리다", "イジョボリダ", "忘れてしまう"], ["잃어버리다", "イロボリダ", "失くしてしまう"],
+                ["찾다", "チャッタ", "探す・見つける"], ["고르다", "コルダ", "選ぶ"],
+                ["바꾸다", "パックダ", "変える・交換する"], ["고치다", "コチダ", "直す"],
+                ["열다", "ヨルダ", "開ける"], ["닫다", "タッタ", "閉める"],
+                ["켜다", "キョダ", "つける（電気等）"], ["끄다", "ックダ", "消す（電気等）"],
+                ["입다", "イプタ", "着る"], ["벗다", "ポッタ", "脱ぐ"],
+                ["신다", "シンダ", "履く"], ["쓰다", "ッスダ", "かぶる・かける"],
+                ["타다", "タダ", "乗る"], ["내리다", "ネリダ", "降りる"],
+                ["건너다", "コンノダ", "渡る"], ["돌아가다", "トラガダ", "戻る・帰る"],
+                ["출발하다", "チュルバラダ", "出発する"], ["도착하다", "トチャカダ", "到着する"],
+                ["기다리다", "キダリダ", "待つ"], ["서두르다", "ソドゥルダ", "急ぐ"],
+                ["쉬다", "シュイダ", "休む"], ["산책하다", "サンチェカダ", "散歩する"],
+                ["구경하다", "クギョンハダ", "見物する"], ["쇼핑하다", "ショピンハダ", "買い物する"],
+                ["결제하다", "キョルチェハダ", "決済する"], ["저장하다", "チョジャンハダ", "保存する"],
+                ["검색하다", "コムセカダ", "検索する"], ["공유하다", "コンユハダ", "共有する"]
+            ],
+
+            // 【簡単なフレーズ】200語
+            phrase: [
+                ["잘 먹겠습니다", "チャル モッケッスムニダ", "いただきます"],
+                ["잘 먹었습니다", "チャル モゴッスムニダ", "ごちそうさまでした"],
+                ["오랜만이에요", "オレンマニエヨ", "お久しぶりです"],
+                ["잘 지냈어요?", "チャル チネッソヨ？", "元気でしたか？"],
+                ["네, 잘 지냈어요", "ネ、チャル チネッソヨ", "はい、元気でした"],
+                ["만나서 반갑습니다", "マンナソ パンガプスムニダ", "お会いできて嬉しいです"],
+                ["안녕히 가세요", "アンニョンヒ カセヨ", "さようなら（去る人へ）"],
+                ["안녕히 계세요", "アンニョンヒ ケセヨ", "さようなら（残る人へ）"],
+                ["안녕히 주무세요", "アンニョンヒ チュムセヨ", "おやすみなさい"],
+                ["좋은 하루 되세요", "チョウン ハル トェセヨ", "良い一日を"],
+                ["수고하셨습니다", "スゴハショッスムニダ", "お疲れ様でした"],
+                ["조심해서 가세요", "チョシメソ カセヨ", "気をつけて帰ってください"],
+                ["또 만나요", "ット マンナヨ", "また会いましょう"],
+                ["천만에요", "チョンマネヨ", "どういたしまして"],
+                ["실례합니다", "シルレハムニダ", "失礼します"],
+                ["잠깐만 기다려 주세요", "チャムッカンマン キダリョ ジュセヨ", "少しだけ待ってください"],
+                ["다시 한번 말해 주세요", "タシ ハンボン マレ ジュセヨ", "もう一度言ってください"],
+                ["천천히 말해 주세요", "チョンチョニ マレ ジュセヨ", "ゆっくり話してください"],
+                ["한국어 잘 못해요", "ハングゴ チャル モテヨ", "韓国語があまりできません"],
+                ["조금 할 수 있어요", "チョグム ハル ス イッソヨ", "少しできます"],
+                ["이해했어요", "イヘヘッソヨ", "理解しました"],
+                ["모르겠어요", "モルゲッソヨ", "わかりません"],
+                ["알겠습니다", "アルゲッスムニダ", "わかりました"],
+                ["무슨 뜻이에요?", "ムスン ットゥシエヨ？", "どういう意味ですか？"],
+                ["이거 뭐예요?", "イゴ ムォエヨ？", "これは何ですか？"],
+                ["이거 주세요", "イゴ ジュセヨ", "これをください"],
+                ["메뉴판 좀 주세요", "メニュパン チョム ジュセヨ", "メニュー表をください"],
+                ["추천해 주세요", "チュチョネ ジュセヨ", "おすすめしてください"],
+                ["안 맵게 해 주세요", "アン メプケ ヘ ジュセヨ", "辛くしないでください"],
+                ["물 좀 더 주세요", "ムル チョム ト ジュセヨ", "お水をもう少しください"],
+                ["계산해 주세요", "キェサネ ジュセヨ", "お会計をお願いします"],
+                ["카드로 할게요", "カドゥロ ハルケヨ", "カードで払います"],
+                ["영수증 주세요", "ヨンスジュン ジュセヨ", "レシートをください"],
+                ["포장해 주세요", "ポジャンヘ ジュセヨ", "持ち帰りにしてください"],
+                ["여기서 먹을게요", "ヨギソ モグルケヨ", "ここで食べます"],
+                ["정말 맛있어요!", "チョンマル マシッソヨ！", "本当に美味しいです！"],
+                ["배가 불러요", "ペガ プルロヨ", "お腹がいっぱいです"],
+                ["배가 고파요", "ペガ コパヨ", "お腹が空きました"],
+                ["목이 말라요", "モギ マルラヨ", "喉が渇きました"],
+                ["화장실이 어디예요?", "ファジャンシリ オディエヨ？", "トイレはどこですか？"],
+                ["어디에 있어요?", "オディエ イッソヨ？", "どこにありますか？"],
+                ["여기가 어디예요?", "ヨギガ オディエヨ？", "ここはどこですか？"],
+                ["어떻게 가요?", "オットケ カヨ？", "どうやって行きますか？"],
+                ["직진하세요", "チクチナセヨ", "まっすぐ行ってください"],
+                ["오른쪽으로 가세요", "オルンッチョグロ カセヨ", "右へ行ってください"],
+                ["왼쪽으로 가세요", "ウェンッチョグロ カセヨ", "左へ行ってください"],
+                ["여기서 내려 주세요", "ヨギソ ネリョ ジュセヨ", "ここで降ろしてください"],
+                ["얼마나 걸려요?", "オルマナ コルリョヨ？", "どのくらいかかりますか？"],
+                ["지금 몇 시예요?", "チグム ミョッ シエヨ？", "今何時ですか？"],
+                ["몇 명이에요?", "ミョン ミョンイエヨ？", "何名様ですか？"],
+                ["두 명이에요", "トゥ ミョンイエヨ", "2人です"],
+                ["혼자예요", "ホンジャエヨ", "1人です"],
+                ["자리 있어요?", "チャリ イッソヨ？", "席はありますか？"],
+                ["예약했어요", "イェヤケッソヨ", "予約しました"],
+                ["체크인 부탁합니다", "チェクイン プタカムニダ", "チェックインをお願いします"],
+                ["체크아웃 할게요", "チェクアウト ハルケヨ", "チェックアウトします"],
+                ["짐을 맡길 수 있어요?", "チムル マッキル ス イッソヨ？", "荷物を預けられますか？"],
+                ["와이파이 비밀번호가 뭐예요?", "ワイパイ ピミルボノガ ムォエヨ？", "Wi-Fiのパスワードは何ですか？"],
+                ["사진 좀 찍어 주세요", "サジン チョム ッチゴ ジュセヨ", "写真を撮ってください"],
+                ["같이 사진 찍을까요?", "カチ サジン ッチグルッカヨ？", "一緒に写真を撮りませんか？"],
+                ["너무 예뻐요", "ノム イェッポヨ", "とても綺麗です"],
+                ["정말 멋있어요", "チョンマル モシッソヨ", "本当にかっこいいです"],
+                ["귀여워요!", "クィヨウォヨ！", "可愛いです！"],
+                ["대박이에요!", "テバギエヨ！", "すごいですね！最高！"],
+                ["진짜요?", "チンチャヨ？", "本当ですか？"],
+                ["거짓말!", "コジンマル！", "うそ！"],
+                ["설마요", "ソルマヨ", "まさか"],
+                ["당연하죠", "タンヨナジョ", "当然ですよ"],
+                ["물론이에요", "ムルロニエヨ", "もちろんです"],
+                ["글쎄요", "クルッセヨ", "さあ、どうでしょう"],
+                ["아마도요", "アマドヨ", "たぶんそうです"],
+                ["좋은 생각이에요", "チョウン センガギエヨ", "良い考えですね"],
+                ["저도 그렇게 생각해요", "チョド クロッケ センガケヨ", "私もそう思います"],
+                ["저도요", "チョドヨ", "私もです"],
+                ["상관없어요", "サングァノプソヨ", "構いません・関係ないです"],
+                ["문제 없어요", "ムンジェ オプソヨ", "問題ありません"],
+                ["걱정하지 마세요", "コクチョンハジ マセヨ", "心配しないでください"],
+                ["힘내세요!", "ヒムネセヨ！", "頑張ってください！"],
+                ["화이팅!", "ファイティン！", "ファイト！"],
+                ["축하해요!", "チュカヘヨ！", "おめでとうございます！"],
+                ["생일 축하해요", "センイル チュカヘヨ", "お誕生日おめでとう"],
+                ["새해 복 많이 받으세요", "セヘ ボク マニ パドゥセヨ", "あけましておめでとうございます"],
+                ["건강하세요", "コンガンハセヨ", "お元気でいてください"],
+                ["행복하세요", "ヘンボカセヨ", "お幸せに"],
+                ["고마워요", "コマウォヨ", "ありがとう"],
+                ["정말 고마워요", "チョンマル コマウォヨ", "本当にありがとう"],
+                ["미안해요", "ミアネヨ", "ごめんなさい"],
+                ["제 잘못이에요", "チェ チャルモシエヨ", "私のせいです"],
+                ["괜찮을 거예요", "ケンチャヌル コエヨ", "きっと大丈夫ですよ"],
+                ["별말씀을요", "ピョルマルッスムルヨ", "とんでもないです"],
+                ["도와드릴까요?", "トワドゥリルッカヨ？", "お手伝いしましょうか？"],
+                ["좀 도와주세요", "チョム トワジュセヨ", "ちょっと手伝ってください"],
+                ["이거 입어 봐도 돼요?", "イゴ イボ ボァド トェヨ？", "これ試着してもいいですか？"],
+                ["다른 색깔 있어요?", "タルン セッカル イッソヨ？", "他の色はありますか？"],
+                ["좀 더 큰 거 있어요?", "チョム ト クン ゴ イッソヨ？", "もう少し大きいものはありますか？"],
+                ["좀 더 작은 거 있어요?", "チョム ト チャグン ゴ イッソヨ？", "もう少し小さいものはありますか？"],
+                ["너무 비싸요", "ノム ピッサヨ", "高すぎます"],
+                ["좀 깎아 주세요", "チョム ッカッカ ジュセヨ", "少し安くしてください"],
+                ["봉투 필요하세요?", "ポントゥ ピリョハセヨ？", "袋は必要ですか？"],
+                ["아니요, 괜찮아요", "アニヨ、ケンチャナヨ", "いいえ、大丈夫です"],
+                ["오늘 날씨 좋네요", "オヌル ナルッシ チョンネヨ", "今日は天気が良いですね"],
+                ["오늘 너무 더워요", "オヌル ノム トウォヨ", "今日はとても暑いです"],
+                ["오늘 너무 추워요", "オヌル ノム チュウォヨ", "今日はとても寒いです"],
+                ["비가 오네요", "ピガ オネヨ", "雨が降っていますね"],
+                ["눈이 와요", "ヌニ ワヨ", "雪が降っています"],
+                ["지금 뭐 해요?", "チグム ムォ ヘヨ？", "今何をしていますか？"],
+                ["집에 가고 있어요", "チベ カゴ イッソヨ", "家に帰っています"],
+                ["회사에 있어요", "フェサエ イッソヨ", "会社にいます"],
+                ["밥 먹었어요?", "パプ モゴッソヨ？", "ご飯食べましたか？"],
+                ["아직 안 먹었어요", "アジク アン モゴッソヨ", "まだ食べていません"],
+                ["같이 먹을래요?", "カチ モグルレヨ？", "一緒に食べませんか？"],
+                ["커피 한잔 할래요?", "コピ ハンジャン ハルレヨ？", "コーヒー一杯飲みませんか？"],
+                ["시간 있어요?", "シガン イッソヨ？", "時間ありますか？"],
+                ["내일 시간 어때요?", "ネイル シガン オッテヨ？", "明日の都合はどうですか？"],
+                ["좋아요, 그렇게 해요", "チョアヨ、クロッケ ヘヨ", "いいですね、そうしましょう"],
+                ["미안하지만 오늘은 좀...", "ミアナジマン オヌルン チョム...", "すみませんが今日はちょっと…"],
+                ["다음에 같이 가요", "タウメ カチ カヨ", "今度一緒に行きましょう"],
+                ["연락할게요", "ヨルラカルケヨ", "連絡しますね"],
+                ["조금 늦을 것 같아요", "チョグム ヌジュル コッ カタヨ", "少し遅れそうです"],
+                ["다 왔어요", "タ ワッソヨ", "着きました"],
+                ["어디쯤이에요?", "オディッチュミエヨ？", "どのあたりですか？"],
+                ["지금 출발해요", "チグム チュルバレヨ", "今出発します"],
+                ["피곤해요", "ピゴネヨ", "疲れました"],
+                ["졸려요", "チョルリョヨ", "眠いです"],
+                ["쉬고 싶어요", "シュイゴ シポヨ", "休みたいです"],
+                ["집에 가고 싶어요", "チベ カゴ シポヨ", "家に帰りたいです"],
+                ["한국에 가고 싶어요", "ハングゲ カゴ シポヨ", "韓国に行きたいです"],
+                ["한국 음식 좋아해요", "ハングク ウムシク チョアヘヨ", "韓国料理が好きです"],
+                ["케이팝 좋아해요", "ケイパプ チョアヘヨ", "K-POPが好きです"],
+                ["드라마 보고 있어요", "トゥラマ ポゴ イッソヨ", "ドラマを見ています"],
+                ["재미있어요", "チェミイッソヨ", "面白いです"],
+                ["감동적이에요", "カムドンジョギエヨ", "感動的です"],
+                ["슬퍼요", "スルポヨ", "悲しいです"],
+                ["기분 좋아요", "キブン チョアヨ", "気分が良いです"],
+                ["행복해요", "ヘンボケヨ", "幸せです"],
+                ["신나요!", "シンナヨ！", "ワクワクします！"],
+                ["떨려요", "ットルリョヨ", "緊張します・ドキドキします"],
+                ["배탈 났어요", "ペタル ナッソヨ", "お腹を壊しました"],
+                ["머리가 아파요", "モリガ アパヨ", "頭が痛いです"],
+                ["감기에 걸렸어요", "カムギエ コルリョッソヨ", "風邪をひきました"],
+                ["푹 쉬세요", "プク シュイセヨ", "ゆっくり休んでください"],
+                ["약 드세요", "ヤク トゥセヨ", "お薬を飲んでください"],
+                ["조심하세요", "チョシマセヨ", "気をつけてください"],
+                ["무슨 일이에요?", "ムスン イリエヨ？", "どうしたんですか？"],
+                ["아무것도 아니에요", "アムゴット アニエヨ", "何でもありません"],
+                ["신경 쓰지 마세요", "シンギョン ッスジ マセヨ", "気にしないでください"],
+                ["제가 할게요", "チェガ ハルケヨ", "私がやりますね"],
+                ["부탁드립니다", "プタクトゥリムニダ", "お願いいたします"],
+                ["잘 부탁드립니다", "チャル プタクトゥリムニダ", "よろしくお願いいたします"],
+                ["수고하세요", "スゴハセヨ", "お疲れ様です（作業中の人へ）"],
+                ["맛있게 드세요", "マシッケ トゥセヨ", "美味しく召し上がってください"],
+                ["많이 드세요", "マニ トゥセヨ", "たくさん召し上がってください"],
+                ["건배!", "コンベ！", "乾杯！"],
+                ["짠!", "ッチャン！", "乾杯！（グラスを合わせる時）"],
+                ["취했어요", "チュイヘッソヨ", "酔いました"],
+                ["한 잔 더!", "ハン ジャン ト！", "もう一杯！"],
+                ["정말 즐거웠어요", "チョンマル チュルゴウォッソヨ", "本当に楽しかったです"],
+                ["잊지 못할 거예요", "イッチ モタル コエヨ", "忘れられないと思います"],
+                ["보고 싶어요", "ポゴ シポヨ", "会いたいです"],
+                ["나도 보고 싶어", "ナド ポゴ シポ", "私も会いたいよ"],
+                ["사랑해", "サランヘ", "愛してる（タメ口）"],
+                ["좋아해요", "チョアヘヨ", "好きです"],
+                ["마음에 들어요", "マウメ トゥロヨ", "気に入りました"],
+                ["최고예요!", "チェゴエヨ！", "最高です！"],
+                ["완벽해요", "ワンビョケヨ", "完璧です"],
+                ["멋져요", "モッチョヨ", "素敵です"],
+                ["잘 어울려요", "チャル オウルリョヨ", "よく似合っています"],
+                ["부러워요", "プロウォヨ", "羨ましいです"],
+                ["대단해요", "テダネヨ", "すごいですね"],
+                ["다행이에요", "タヘンイエヨ", "良かったです・幸いです"],
+                ["큰일 났어요", "クニル ナッソヨ", "大変なことになりました"],
+                ["어떡하지?", "オットカジ？", "どうしよう？"],
+                ["잠깐만요", "チャムッカンマンニョ", "ちょっと待って"],
+                ["알았어", "アラッソ", "わかった（タメ口）"],
+                ["응", "ウン", "うん（タメ口）"],
+                ["아니", "アニ", "ううん（タメ口）"],
+                ["고마워", "コマウォ", "ありがとう（タメ口）"],
+                ["미안해", "ミアネ", "ごめんね（タメ口）"],
+                ["잘 자", "チャル ジャ", "おやすみ（タメ口）"],
+                ["좋은 꿈 꿔", "チョウン ックム ックォ", "良い夢見てね"],
+                ["조심히 가", "チョシミ カ", "気をつけて帰ってね"],
+                ["내일 봐", "ネイル ボァ", "また明日ね"],
+                ["나중에 봐", "ナジュンエ ボァ", "また後でね"],
+                ["언제든지 연락해", "オンジェドゥンジ ヨルラケ", "いつでも連絡してね"],
+                ["기다릴게요", "キダリルケヨ", "待っていますね"],
+                ["약속해요", "ヤクソケヨ", "約束します"],
+                ["비밀이에요", "ピミリエヨ", "秘密ですよ"],
+                ["농담이에요", "ノンダミエヨ", "冗談ですよ"],
+                ["진심이에요", "チンシミエヨ", "本気ですよ"],
+                ["믿어요", "ミドヨ", "信じています"],
+                ["걱정 마", "コクチョン マ", "心配しないで"],
+                ["다 잘 될 거예요", "タ チャル トェル コエヨ", "すべてうまくいきますよ"],
+                ["오늘도 파이팅!", "オヌルド ファイティン！", "今日もファイト！"],
+                ["무리하지 마세요", "ムリハジ マセヨ", "無理しないでください"],
+                ["감기 조심하세요", "カムギ チョシマセヨ", "風邪に気をつけてください"],
+                ["식사 맛있게 하세요", "シクサ マシッケ ハセヨ", "お食事美味しくどうぞ"],
+                ["즐거운 주말 보내세요", "チュルゴウン チュマル ポネセヨ", "楽しい週末をお過ごしください"],
+                ["반가워요", "パンガウォヨ", "嬉しいです・はじめまして"],
+                ["처음 뵙겠습니다", "チョウム ペプケッスムニダ", "初めまして"],
+                ["한국 여행 중이에요", "ハングク ヨヘン ジュンイエヨ", "韓国旅行中です"]
+            ]
+        };
+
+        // カテゴリーごとの単語リストと全単語マップを構築
+        const VOCAB_BY_CATEGORY = {};
+        const ALL_VOCAB_LIST = [];
+        const VOCAB_MAP = new Map();
+
+        Object.keys(RAW_VOCAB_BY_CATEGORY).forEach(catKey => {
+            VOCAB_BY_CATEGORY[catKey] = RAW_VOCAB_BY_CATEGORY[catKey].map((item, idx) => {
+                const wordObj = {
+                    id: `${catKey}_${idx}`,
+                    category: catKey,
+                    hangul: item[0],
+                    reading: item[1],
+                    meaning: item[2]
+                };
+                ALL_VOCAB_LIST.push(wordObj);
+                VOCAB_MAP.set(wordObj.id, wordObj);
+                return wordObj;
+            });
+        });
+
+        // ==========================================
+        // 2. アプリケーション状態管理
+        // ==========================================
+        const STORAGE_KEY = 'hangul_screensaver_v3';
+        const MAX_MISTAKE_STOCK = 5;    // 復習ボックスの上限（5個）
+        const NO_REPEAT_WINDOW = 10;    // 10回以内は同じ単語を絶対に出さない
+        const POINTS_PER_CORRECT = 10;  // 1問正解ごとの獲得ポイント
+
+        const ROUTES = {
+            fukuoka: { id: 'fukuoka', start: '🇯🇵 福岡', goal: '🇰🇷 プサン', meters: 210000, kmText: '210km' },
+            tokyo: { id: 'tokyo', start: '🇯🇵 東京', goal: '🇰🇷 プサン', meters: 981000, kmText: '981km' }
+        };
+
+        let state = {
+            isPremium: false,         // 買い切り全解放（380円）ステータス
+            currentCategory: 'basic', // 'basic' | 'daily' | 'phrase'
+            wordsByCat: {
+                basic: [],
+                daily: [],
+                phrase: []
+            },
+            points: 0,                // 累計獲得ポイント（1pt = 1m換算）
+            dailyPointsLog: {},       // 日別獲得ポイントログ { "YYYY-MM-DD": 42, ... }
+            selectedRoute: 'fukuoka', // 'fukuoka' (210km) | 'tokyo' (981km)
+            logViewYear: new Date().getFullYear(),
+            logViewMonth: new Date().getMonth() + 1,
+            mistakeIds: [],           // 復習ストック（最大5個）
+            globalRecentHistory: [],  // 直近10回の出題ID履歴（重複防止用）
+            currentWord: null,
+            goClickCount: 0,          // 0: 初期(ハングルのみ), 1: 読み+音声, 2: 2択表示
+            mode: 'normal',           // 'normal' | 'recheck' | 'recheck_done'
+            recheckQueue: [],         // 再チェック中の単語IDリスト
+            currentChoices: [],       // 現在の2択 [{ meaning, isCorrect }]
+            autoMode: false,
+            autoMuted: false,         // 自動切替中のミュート状態
+            autoStepTimers: [],       // 自動切替ステップ用タイマー配列
+            isProcessingAnswer: false,
+            waitingForManualNext: false // 回答後、ユーザーの「次へ」タップ待ち状態
+        };
+
+        // ==========================================
+        // 3. 時計機能（リアルタイム更新）
+        // ==========================================
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock-time').textContent = `${hours}:${minutes}`;
+
+            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const dayName = days[now.getDay()];
+            document.getElementById('clock-date').textContent = `${year}.${month}.${date} ${dayName}`;
+        }
+
+        // ==========================================
+        // 4. 韓国語音声読み上げ機能（Web Speech API）
+        // ==========================================
+        let koreanVoice = null;
+
+        function loadKoreanVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            koreanVoice = voices.find(v => v.lang === 'ko-KR' && v.localService) ||
+                          voices.find(v => v.lang.includes('ko')) ||
+                          null;
+        }
+
+        if ('speechSynthesis' in window) {
+            loadKoreanVoice();
+            window.speechSynthesis.onvoiceschanged = loadKoreanVoice;
+        }
+
+        function speakKorean(text, forcePlay = false) {
+            if (state.autoMode && state.autoMuted && !forcePlay) return;
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                if (koreanVoice) {
+                    utterance.voice = koreanVoice;
+                }
+                utterance.rate = 0.88;
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('Speech synthesis error:', e);
+            }
+        }
+
+        // ==========================================
+        // 5. ローカルストレージ永続化 & カテゴリー管理
+        // ==========================================
+        function getTodayKey() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function initCategoryPool(catKey) {
+            const list = VOCAB_BY_CATEGORY[catKey] || VOCAB_BY_CATEGORY.basic;
+            return list.map(w => ({ word: w, mastered: false }));
+        }
+
+        function loadOrInitDailyData() {
+            const todayKey = getTodayKey();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    state.isPremium = Boolean(saved.isPremium);
+                    state.points = typeof saved.points === 'number' ? saved.points : 0;
+                    state.dailyPointsLog = (saved.dailyPointsLog && typeof saved.dailyPointsLog === 'object') ? saved.dailyPointsLog : {};
+                    state.selectedRoute = (saved.selectedRoute === 'tokyo' && state.isPremium) ? 'tokyo' : 'fukuoka';
+                    state.mistakeIds = Array.isArray(saved.mistakeIds) ? saved.mistakeIds.filter(id => VOCAB_MAP.has(id)) : [];
+                    state.globalRecentHistory = Array.isArray(saved.globalRecentHistory) ? saved.globalRecentHistory : [];
+                    state.currentCategory = (saved.currentCategory && VOCAB_BY_CATEGORY[saved.currentCategory]) ? saved.currentCategory : 'basic';
+                    if (!state.isPremium && state.currentCategory !== 'basic') {
+                        state.currentCategory = 'basic';
+                    }
+
+                    if (saved.date === todayKey && saved.masteredByCat) {
+                        ['basic', 'daily', 'phrase'].forEach(cat => {
+                            const masteredSet = new Set(saved.masteredByCat[cat] || []);
+                            state.wordsByCat[cat] = (VOCAB_BY_CATEGORY[cat] || []).map(w => ({
+                                word: w,
+                                mastered: masteredSet.has(w.id)
+                            }));
+                        });
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Storage read failed:', e);
+            }
+
+            // 新規または日付が変わった場合（累計pt・日別ログ・復習ボックス・プレミアム状態は引き継ぐ）
+            ['basic', 'daily', 'phrase'].forEach(cat => {
+                state.wordsByCat[cat] = initCategoryPool(cat);
+            });
+            saveDailyData();
+        }
+
+        function saveDailyData() {
+            try {
+                const masteredByCat = {};
+                ['basic', 'daily', 'phrase'].forEach(cat => {
+                    masteredByCat[cat] = (state.wordsByCat[cat] || [])
+                        .filter(item => item.mastered)
+                        .map(item => item.word.id);
+                });
+
+                const payload = {
+                    date: getTodayKey(),
+                    isPremium: state.isPremium,
+                    points: state.points,
+                    dailyPointsLog: state.dailyPointsLog,
+                    selectedRoute: state.selectedRoute,
+                    currentCategory: state.currentCategory,
+                    masteredByCat: masteredByCat,
+                    mistakeIds: state.mistakeIds,
+                    globalRecentHistory: state.globalRecentHistory
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Storage write failed:', e);
+            }
+        }
+
+        // ==========================================
+        // 6. UI描画（ポイント・レベルアップする丸・復習カウント・プレミアム表示）
+        // ==========================================
+        function updatePlanUI() {
+            const btn = document.getElementById('plan-status-btn');
+            const dot = document.getElementById('plan-status-dot');
+            const text = document.getElementById('plan-status-text');
+            const tokyoLock = document.getElementById('tokyo-route-lock');
+
+            if (state.isPremium) {
+                btn.className = "text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-amber-500/40 bg-amber-950/30 text-amber-300 transition-all flex items-center gap-1.5";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+                text.textContent = "PREMIUM 全解放済み（600語）";
+                if (tokyoLock) tokyoLock.classList.add('hidden');
+            } else {
+                btn.className = "text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-zinc-800/90 bg-zinc-900/60 text-zinc-400 hover:text-amber-300 hover:border-amber-500/40 transition-all flex items-center gap-1.5";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-zinc-500";
+                text.textContent = "無料お試し版（全解放する ¥380）";
+                if (tokyoLock) tokyoLock.classList.remove('hidden');
+            }
+        }
+
+        function renderCategoryTabs() {
+            const buttons = document.querySelectorAll('.cat-tab-btn');
+            buttons.forEach(btn => {
+                const cat = btn.getAttribute('data-cat');
+                const isLocked = !state.isPremium && cat !== 'basic';
+                const lockBadge = btn.querySelector('.lock-badge');
+
+                if (lockBadge) {
+                    if (isLocked) {
+                        lockBadge.classList.remove('hidden');
+                    } else {
+                        lockBadge.classList.add('hidden');
+                    }
+                }
+
+                if (cat === state.currentCategory) {
+                    btn.className = "cat-tab-btn px-3 py-1 rounded-full text-[11px] font-medium tracking-wider transition-all bg-zinc-800 text-zinc-100 shadow-sm flex items-center gap-1";
+                } else {
+                    btn.className = "cat-tab-btn px-3 py-1 rounded-full text-[11px] font-medium tracking-wider transition-all text-zinc-500 hover:text-zinc-300 flex items-center gap-1";
+                }
+            });
+            updatePlanUI();
+        }
+
+        function switchCategory(catKey) {
+            if (!VOCAB_BY_CATEGORY[catKey]) return;
+
+            if (!state.isPremium && catKey !== 'basic') {
+                openPremiumModal();
+                return;
+            }
+
+            if (state.currentCategory === catKey && state.mode === 'normal') return;
+
+            state.currentCategory = catKey;
+            renderCategoryTabs();
+
+            if (state.mode === 'recheck_done') {
+                state.mode = 'normal';
+                document.getElementById('complete-message-area').classList.add('hidden');
+                document.getElementById('complete-message-area').classList.remove('flex');
+                document.getElementById('word-display-area').classList.remove('hidden');
+                if (state.autoMode) {
+                    document.getElementById('auto-speaker-container').classList.remove('hidden');
+                } else {
+                    document.getElementById('interaction-container').classList.remove('hidden');
+                }
+            }
+
+            saveDailyData();
+            if (state.mode === 'normal') {
+                nextWord();
+            }
+        }
+
+        function renderProgressDots() {
+            document.getElementById('points-display').textContent = `GET ${state.points}pt`;
+
+            const mistakeCounter = document.getElementById('mistake-counter');
+            const mCount = state.mistakeIds.length;
+            mistakeCounter.textContent = `復習 ${mCount}/${MAX_MISTAKE_STOCK}`;
+
+            const container = document.getElementById('orb-collection');
+            container.innerHTML = '';
+
+            // 10ptごとに小丸1つ、小丸10個(100pt)で中丸1つ、中丸10個(1000pt)で大丸1つにレベルアップ
+            const totalUnits = Math.floor(state.points / POINTS_PER_CORRECT);
+            const largeCount = Math.floor(totalUnits / 100);
+            const mediumCount = Math.floor((totalUnits % 100) / 10);
+            const smallCount = totalUnits % 10;
+
+            for (let i = 0; i < largeCount; i++) {
+                const orb = document.createElement('span');
+                orb.className = 'orb-item inline-block w-5 h-5 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-200 shadow-[0_0_10px_rgba(251,191,36,0.55)] border border-amber-100/60';
+                orb.title = '大丸 (1000pt)';
+                container.appendChild(orb);
+            }
+
+            for (let i = 0; i < mediumCount; i++) {
+                const orb = document.createElement('span');
+                orb.className = 'orb-item inline-block w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-cyan-400 to-emerald-200 shadow-[0_0_8px_rgba(52,211,153,0.45)] border border-emerald-100/50';
+                orb.title = '中丸 (100pt)';
+                container.appendChild(orb);
+            }
+
+            for (let i = 0; i < smallCount; i++) {
+                const orb = document.createElement('span');
+                orb.className = 'orb-item inline-block w-2 h-2 rounded-full bg-emerald-400/90 shadow-[0_0_5px_rgba(52,211,153,0.4)]';
+                orb.title = '小丸 (10pt)';
+                container.appendChild(orb);
+            }
+        }
+
+        function addPoints(amount) {
+            state.points += amount;
+            const todayKey = getTodayKey();
+            state.dailyPointsLog[todayKey] = (state.dailyPointsLog[todayKey] || 0) + amount;
+            saveDailyData();
+            renderProgressDots();
+        }
+
+        let bannerTimeout = null;
+        function showBannerMessage(text, duration = 2600) {
+            const bannerText = document.getElementById('status-banner-text');
+            bannerText.textContent = text;
+            bannerText.style.opacity = '1';
+
+            if (bannerTimeout) clearTimeout(bannerTimeout);
+            if (duration > 0) {
+                bannerTimeout = setTimeout(() => {
+                    bannerText.style.opacity = '0';
+                }, duration);
+            }
+        }
+
+        function hideBannerMessage() {
+            const bannerText = document.getElementById('status-banner-text');
+            bannerText.style.opacity = '0';
+        }
+
+        // ==========================================
+        // 7. 出題ロジック（直近10回重複なし ＆ 2択生成）
+        // ==========================================
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function recordHistory(wordId) {
+            state.globalRecentHistory.push(wordId);
+            if (state.globalRecentHistory.length > NO_REPEAT_WINDOW) {
+                state.globalRecentHistory.shift();
+            }
+        }
+
+        function pickNextWord() {
+            if (state.mode === 'recheck') {
+                if (state.recheckQueue.length === 0) return null;
+                const nextId = state.recheckQueue[0];
+                return VOCAB_MAP.get(nextId) || ALL_VOCAB_LIST[0];
+            }
+
+            const catPool = state.wordsByCat[state.currentCategory] || [];
+            const recentSet = new Set(state.globalRecentHistory);
+
+            let candidates = catPool
+                .filter(w => !w.mastered && !recentSet.has(w.word.id))
+                .map(w => w.word);
+
+            if (candidates.length === 0) {
+                candidates = catPool
+                    .filter(w => !recentSet.has(w.word.id))
+                    .map(w => w.word);
+            }
+
+            if (candidates.length === 0) {
+                candidates = catPool.map(w => w.word);
+            }
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            recordHistory(chosen.id);
+            return chosen;
+        }
+
+        function generateTwoChoices(correctWord) {
+            const sameCatPool = (VOCAB_BY_CATEGORY[correctWord.category] || ALL_VOCAB_LIST)
+                .filter(w => w.id !== correctWord.id && w.meaning !== correctWord.meaning);
+            const distractorPool = sameCatPool.length > 0
+                ? sameCatPool
+                : ALL_VOCAB_LIST.filter(w => w.id !== correctWord.id && w.meaning !== correctWord.meaning);
+
+            const distractor = distractorPool[Math.floor(Math.random() * distractorPool.length)];
+            return shuffleArray([
+                { meaning: correctWord.meaning, isCorrect: true },
+                { meaning: distractor.meaning, isCorrect: false }
+            ]);
+        }
+
+        // ==========================================
+        // 8. 画面遷移・単語表示制御（手動モード ＆ 自動切替2秒シーケンス）
+        // ==========================================
+        function clearAutoStepTimers() {
+            state.autoStepTimers.forEach(t => clearTimeout(t));
+            state.autoStepTimers = [];
+        }
+
+        function hideWordSubTextsImmediately() {
+            const readingEl = document.getElementById('word-reading');
+            const autoMeaningEl = document.getElementById('auto-word-meaning');
+
+            readingEl.classList.remove('transition-opacity', 'duration-300');
+            autoMeaningEl.classList.remove('transition-opacity', 'duration-300');
+            readingEl.style.opacity = '0';
+            autoMeaningEl.style.opacity = '0';
+
+            void readingEl.offsetWidth;
+
+            readingEl.classList.add('transition-opacity', 'duration-300');
+            autoMeaningEl.classList.add('transition-opacity', 'duration-300');
+        }
+
+        function updateSpeakerUI() {
+            const iconOn = document.getElementById('speaker-icon-on');
+            const iconOff = document.getElementById('speaker-icon-off');
+            const statusLabel = document.getElementById('speaker-status-label');
+            const btn = document.getElementById('speaker-mute-btn');
+
+            if (state.autoMuted) {
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                statusLabel.textContent = 'ミュート中（タップで解除）';
+                statusLabel.className = 'mt-2.5 text-[11px] tracking-widest text-rose-400';
+                btn.classList.add('border-rose-500/40');
+                btn.classList.remove('border-zinc-700/80');
+            } else {
+                iconOn.classList.remove('hidden');
+                iconOff.classList.add('hidden');
+                statusLabel.textContent = '音声ON（タップでミュート）';
+                statusLabel.className = 'mt-2.5 text-[11px] tracking-widest text-zinc-400';
+                btn.classList.remove('border-rose-500/40');
+                btn.classList.add('border-zinc-700/80');
+            }
+        }
+
+        function toggleAutoMute() {
+            state.autoMuted = !state.autoMuted;
+            if (state.autoMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            updateSpeakerUI();
+        }
+
+        function scheduleAutoSequence(word) {
+            clearAutoStepTimers();
+            if (!state.autoMode || !word) return;
+
+            // 2秒後：読み方表示 ＋ 韓国語発音再生（ミュート時は無音）
+            const t1 = setTimeout(() => {
+                if (!state.autoMode || state.currentWord?.id !== word.id) return;
+                document.getElementById('word-reading').style.opacity = '1';
+                speakKorean(word.hangul);
+            }, 2000);
+
+            // さらに2秒後（4秒経過）：単語の意味を表示
+            const t2 = setTimeout(() => {
+                if (!state.autoMode || state.currentWord?.id !== word.id) return;
+                const autoMeaningEl = document.getElementById('auto-word-meaning');
+                autoMeaningEl.classList.remove('hidden');
+                autoMeaningEl.style.opacity = '1';
+            }, 4000);
+
+            // さらに2秒後（6秒経過）：次の単語へ切り替え
+            const t3 = setTimeout(() => {
+                if (!state.autoMode || state.currentWord?.id !== word.id) return;
+                nextWord();
+            }, 6000);
+
+            state.autoStepTimers.push(t1, t2, t3);
+        }
+
+        function resetChoiceButtonStyles() {
+            [0, 1].forEach(idx => {
+                const btn = document.getElementById(`choice-btn-${idx}`);
+                btn.className = "choice-btn py-3.5 px-5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-zinc-800 hover:border-zinc-700 text-zinc-200 text-sm sm:text-base font-normal tracking-wide transition-all active:scale-[0.98] text-center";
+                btn.disabled = false;
+            });
+            const reviewBtn = document.getElementById('send-to-review-btn');
+            if (reviewBtn) {
+                reviewBtn.disabled = false;
+                reviewBtn.classList.remove('opacity-40');
+            }
+            const nextManualBtn = document.getElementById('next-word-manual-btn');
+            if (nextManualBtn) {
+                nextManualBtn.textContent = '選択してください';
+                nextManualBtn.className = 'text-[11px] tracking-wider text-zinc-500 transition-colors py-1 cursor-default';
+            }
+        }
+
+        function nextWord() {
+            clearAutoStepTimers();
+
+            const word = pickNextWord();
+            if (!word) {
+                if (state.mode === 'recheck') {
+                    completeRecheckMode();
+                }
+                return;
+            }
+
+            state.currentWord = word;
+            state.goClickCount = 0;
+            state.isProcessingAnswer = false;
+            state.waitingForManualNext = false;
+            saveDailyData();
+
+            const hangulEl = document.getElementById('word-hangul');
+            const readingEl = document.getElementById('word-reading');
+            const autoMeaningEl = document.getElementById('auto-word-meaning');
+
+            // 切り替え時に読み方・意味が残像で一瞬見えないよう即座に非表示化
+            hideWordSubTextsImmediately();
+
+            hangulEl.textContent = word.hangul;
+            readingEl.textContent = word.reading;
+            autoMeaningEl.textContent = word.meaning;
+
+            if (word.hangul.length >= 10) {
+                hangulEl.className = "hangul-font text-2xl sm:text-4xl font-normal tracking-tight text-zinc-100 mb-3 transition-all duration-300 leading-snug";
+            } else if (word.hangul.length >= 6) {
+                hangulEl.className = "hangul-font text-3xl sm:text-5xl font-normal tracking-tight text-zinc-100 mb-3 transition-all duration-300 leading-tight";
+            } else {
+                hangulEl.className = "hangul-font text-4xl sm:text-6xl font-normal tracking-tight text-zinc-100 mb-3 transition-all duration-300 leading-tight";
+            }
+
+            state.currentChoices = generateTwoChoices(word);
+            document.getElementById('choice-btn-0').textContent = state.currentChoices[0].meaning;
+            document.getElementById('choice-btn-1').textContent = state.currentChoices[1].meaning;
+            resetChoiceButtonStyles();
+
+            const goBtn = document.getElementById('go-btn');
+            const choicesContainer = document.getElementById('choices-container');
+            const interactionContainer = document.getElementById('interaction-container');
+            const autoSpeakerContainer = document.getElementById('auto-speaker-container');
+            const completeArea = document.getElementById('complete-message-area');
+            const wordArea = document.getElementById('word-display-area');
+
+            completeArea.classList.add('hidden');
+            completeArea.classList.remove('flex');
+            wordArea.classList.remove('hidden');
+
+            if (state.autoMode) {
+                // 自動切替ON時：中央スピーカー表示・2秒ステップ開始
+                interactionContainer.classList.add('hidden');
+                autoSpeakerContainer.classList.remove('hidden');
+                autoMeaningEl.classList.remove('hidden');
+                updateSpeakerUI();
+                scheduleAutoSequence(word);
+            } else {
+                // 手動モード時：GOボタン表示
+                autoSpeakerContainer.classList.add('hidden');
+                autoMeaningEl.classList.add('hidden');
+                interactionContainer.classList.remove('hidden');
+                goBtn.classList.remove('hidden');
+                choicesContainer.classList.add('hidden');
+            }
+
+            const recheckBadge = document.getElementById('recheck-badge');
+            if (state.mode === 'recheck') {
+                recheckBadge.classList.remove('hidden');
+                document.getElementById('recheck-remaining').textContent = state.recheckQueue.length;
+            } else {
+                recheckBadge.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 9. インタラクション（GO2段階・選択肢判定・復習ボックス）
+        // ==========================================
+        function handleGoClick() {
+            if (state.isProcessingAnswer || !state.currentWord || state.autoMode) return;
+
+            state.goClickCount++;
+
+            if (state.goClickCount === 1) {
+                // 1回目GO：読み方表示 ＋ 韓国語音声再生
+                document.getElementById('word-reading').style.opacity = '1';
+                speakKorean(state.currentWord.hangul, true);
+            } else if (state.goClickCount >= 2) {
+                // 2回目GO：2択ボタンを表示（＋復習に追加ボタン＆ガイド）
+                document.getElementById('go-btn').classList.add('hidden');
+                document.getElementById('choices-container').classList.remove('hidden');
+
+                const reviewRow = document.getElementById('manual-review-row');
+                const reviewBtn = document.getElementById('send-to-review-btn');
+                reviewRow.classList.remove('hidden');
+                if (state.mode === 'recheck') {
+                    reviewBtn.classList.add('hidden');
+                } else {
+                    reviewBtn.classList.remove('hidden');
+                    reviewBtn.disabled = false;
+                    reviewBtn.classList.remove('opacity-40');
+                }
+            }
+        }
+
+        function addWordToReviewBox(wordId) {
+            if (!state.mistakeIds.includes(wordId)) {
+                state.mistakeIds.push(wordId);
+                saveDailyData();
+                renderProgressDots();
+            }
+
+            if (state.mistakeIds.length >= MAX_MISTAKE_STOCK) {
+                triggerLevelUpIntro();
+                return true;
+            }
+            return false;
+        }
+
+        function triggerLevelUpIntro() {
+            clearAutoStepTimers();
+            hideBannerMessage();
+
+            // 現在の単語・操作エリアを隠して「間違いが５個たまりました / レベルアップTIME」を大きく表示
+            document.getElementById('word-display-area').classList.add('hidden');
+            document.getElementById('interaction-container').classList.add('hidden');
+            document.getElementById('auto-speaker-container').classList.add('hidden');
+            document.getElementById('complete-message-area').classList.add('hidden');
+            document.getElementById('complete-message-area').classList.remove('flex');
+
+            const introArea = document.getElementById('levelup-intro-area');
+            introArea.classList.remove('hidden');
+            introArea.classList.add('flex');
+
+            // 1.8秒表示したあと、復習ボックスの5問をランダム順で出題開始
+            setTimeout(() => {
+                introArea.classList.add('hidden');
+                introArea.classList.remove('flex');
+                startRecheckMode();
+            }, 1800);
+        }
+
+        function handleSendToReview() {
+            if (!state.currentWord || state.mode === 'recheck') return;
+            // 回答前でも回答後の待機中でも「復習に追加」を押せるようにする
+            if (state.isProcessingAnswer && !state.waitingForManualNext) return;
+
+            state.isProcessingAnswer = true;
+            state.waitingForManualNext = false;
+            const reviewBtn = document.getElementById('send-to-review-btn');
+            reviewBtn.disabled = true;
+            reviewBtn.classList.add('opacity-40');
+
+            const triggeredRecheck = addWordToReviewBox(state.currentWord.id);
+            if (!triggeredRecheck) {
+                showBannerMessage(`復習ボックスに追加しました (${state.mistakeIds.length}/${MAX_MISTAKE_STOCK})`, 1600);
+                setTimeout(() => {
+                    nextWord();
+                }, 600);
+            }
+        }
+
+        function handleManualNextTap() {
+            if (!state.waitingForManualNext) return;
+            state.waitingForManualNext = false;
+            if (state.mode === 'recheck' && state.recheckQueue.length === 0) {
+                completeRecheckMode();
+            } else {
+                nextWord();
+            }
+        }
+
+        function handleChoice(choiceIndex) {
+            if (state.isProcessingAnswer || !state.currentWord) return;
+            state.isProcessingAnswer = true;
+
+            const selected = state.currentChoices[choiceIndex];
+            const btn = document.getElementById(`choice-btn-${choiceIndex}`);
+            const otherBtn = document.getElementById(`choice-btn-${1 - choiceIndex}`);
+
+            btn.disabled = true;
+            otherBtn.disabled = true;
+
+            const nextManualBtn = document.getElementById('next-word-manual-btn');
+
+            if (selected.isCorrect) {
+                btn.className = "choice-btn py-3.5 px-5 rounded-xl bg-emerald-950/60 border border-emerald-500/60 text-emerald-200 text-sm sm:text-base font-medium tracking-wide transition-all text-center";
+
+                addPoints(POINTS_PER_CORRECT);
+
+                if (state.mode === 'normal') {
+                    const catItems = state.wordsByCat[state.currentCategory] || [];
+                    const todayItem = catItems.find(w => w.word.id === state.currentWord.id);
+                    if (todayItem) {
+                        todayItem.mastered = true;
+                    }
+                    saveDailyData();
+                    renderProgressDots();
+                } else if (state.mode === 'recheck') {
+                    state.recheckQueue.shift();
+                    state.mistakeIds = state.mistakeIds.filter(id => id !== state.currentWord.id);
+                    saveDailyData();
+                    renderProgressDots();
+                }
+
+                // 自動では進まず、「次へ」または「復習に追加」の操作待ちにする
+                state.waitingForManualNext = true;
+                if (nextManualBtn) {
+                    nextManualBtn.textContent = '次へ進む ▶';
+                    nextManualBtn.className = 'text-xs font-medium tracking-wider text-emerald-300 hover:text-emerald-200 px-3.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/40 transition-all cursor-pointer active:scale-95';
+                }
+            } else {
+                btn.className = "choice-btn py-3.5 px-5 rounded-xl bg-rose-950/60 border border-rose-500/60 text-rose-200 text-sm sm:text-base font-normal tracking-wide transition-all text-center";
+                otherBtn.className = "choice-btn py-3.5 px-5 rounded-xl bg-zinc-900/90 border border-emerald-500/40 text-emerald-300/90 text-sm sm:text-base font-normal tracking-wide transition-all text-center";
+
+                if (state.mode === 'normal') {
+                    const triggeredRecheck = addWordToReviewBox(state.currentWord.id);
+                    if (triggeredRecheck) {
+                        const reviewBtn = document.getElementById('send-to-review-btn');
+                        if (reviewBtn) {
+                            reviewBtn.disabled = true;
+                            reviewBtn.classList.add('opacity-40');
+                        }
+                        return;
+                    }
+                    // 不正解時はすでに復習ボックスへ追加済みのためボタンを無効化
+                    const reviewBtn = document.getElementById('send-to-review-btn');
+                    if (reviewBtn) {
+                        reviewBtn.disabled = true;
+                        reviewBtn.classList.add('opacity-40');
+                    }
+                } else if (state.mode === 'recheck') {
+                    const failedId = state.recheckQueue.shift();
+                    state.recheckQueue.push(failedId);
+                }
+
+                // 不正解後も確認してからタップで次へ進めるようにする（正解時と同じデザインで赤色表示）
+                state.waitingForManualNext = true;
+                if (nextManualBtn) {
+                    nextManualBtn.textContent = '次へ進む ▶';
+                    nextManualBtn.className = 'text-xs font-medium tracking-wider text-rose-300 hover:text-rose-200 px-3.5 py-1 rounded-full bg-rose-950/45 border border-rose-500/50 transition-all cursor-pointer active:scale-95';
+                }
+            }
+        }
+
+        function startRecheckMode() {
+            clearAutoStepTimers();
+            state.mode = 'recheck';
+            state.recheckQueue = shuffleArray([...state.mistakeIds]);
+            nextWord();
+        }
+
+        function completeRecheckMode() {
+            clearAutoStepTimers();
+            state.mode = 'recheck_done';
+            state.mistakeIds = [];
+            saveDailyData();
+            renderProgressDots();
+            hideBannerMessage();
+
+            document.getElementById('recheck-badge').classList.add('hidden');
+            document.getElementById('word-display-area').classList.add('hidden');
+            document.getElementById('interaction-container').classList.add('hidden');
+            document.getElementById('auto-speaker-container').classList.add('hidden');
+
+            const completeArea = document.getElementById('complete-message-area');
+            document.getElementById('complete-title').textContent = 'よし！　次へ行こう!';
+            completeArea.classList.remove('hidden');
+            completeArea.classList.add('flex');
+        }
+
+        // ==========================================
+        // 10. 【学びのログ】モーダル（韓国へGO ＋ 1ヶ月間ログ）
+        // ==========================================
+        function updateJourneyVisual() {
+            const route = ROUTES[state.selectedRoute] || ROUTES.fukuoka;
+            const totalMeters = state.points; // 1pt = 1m換算
+
+            document.getElementById('journey-total-pt').textContent =
+                `トータル ${state.points.toLocaleString()}pt (${totalMeters.toLocaleString()}m)`;
+
+            const fukuokaBtn = document.getElementById('route-fukuoka-btn');
+            const tokyoBtn = document.getElementById('route-tokyo-btn');
+            if (state.selectedRoute === 'fukuoka') {
+                fukuokaBtn.className = "py-1.5 px-2 rounded-lg text-[10px] font-medium tracking-wider transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                tokyoBtn.className = "py-1.5 px-2 rounded-lg text-[10px] font-medium tracking-wider transition-all text-zinc-400 hover:text-zinc-200 border border-transparent flex items-center justify-center gap-1";
+            } else {
+                tokyoBtn.className = "py-1.5 px-2 rounded-lg text-[10px] font-medium tracking-wider transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-1";
+                fukuokaBtn.className = "py-1.5 px-2 rounded-lg text-[10px] font-medium tracking-wider transition-all text-zinc-400 hover:text-zinc-200 border border-transparent";
+            }
+
+            const ratio = Math.min(1, totalMeters / route.meters);
+            const percent = ratio * 100;
+
+            document.getElementById('journey-start-label').textContent = route.start;
+            document.getElementById('journey-percent-label').textContent = `${percent.toFixed(2)}%`;
+            document.getElementById('journey-progress-bar').style.width = `${percent}%`;
+            document.getElementById('journey-ship-marker').style.left = `${Math.min(96, Math.max(4, percent))}%`;
+
+            const remainingMeters = Math.max(0, route.meters - totalMeters);
+            const remainingTextEl = document.getElementById('journey-remaining-text');
+
+            if (remainingMeters === 0) {
+                remainingTextEl.innerHTML = `<span class="text-emerald-300 font-medium">🎉 祝・プサン到着達成！おめでとうございます！</span>`;
+            } else {
+                const remainingKm = (remainingMeters / 1000).toFixed(3);
+                remainingTextEl.textContent = `プサンまで あと ${remainingKm} km（${remainingMeters.toLocaleString()} m）`;
+            }
+        }
+
+        function renderMonthlyLogList() {
+            const year = state.logViewYear;
+            const month = state.logViewMonth;
+            document.getElementById('log-month-title').textContent = `${year}年 ${month}月`;
+
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const listContainer = document.getElementById('monthly-log-list');
+            listContainer.innerHTML = '';
+
+            let monthSubtotal = 0;
+            const todayKey = getTodayKey();
+            const now = new Date();
+            const isCurrentMonth = (year === now.getFullYear() && month === (now.getMonth() + 1));
+            const todayDate = now.getDate();
+
+            // 月間合計を先に計算
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dk = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                monthSubtotal += (state.dailyPointsLog[dk] || 0);
+            }
+
+            // 表示順の配列を作成：当月なら「今日 → 前日 → 一昨日 … → 1日」の順で一番上に今日＆前日が来るようにする
+            const orderedDays = [];
+            if (isCurrentMonth) {
+                for (let d = todayDate; d >= 1; d--) {
+                    orderedDays.push(d);
+                }
+            } else {
+                for (let d = daysInMonth; d >= 1; d--) {
+                    orderedDays.push(d);
+                }
+            }
+
+            orderedDays.forEach(day => {
+                const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const pt = state.dailyPointsLog[dateKey] || 0;
+
+                const isToday = (dateKey === todayKey);
+                const isYesterday = isCurrentMonth && (day === todayDate - 1);
+                const row = document.createElement('div');
+
+                if (isToday) {
+                    // 今日は一番上で今のサイズ感でしっかり強調表示
+                    row.className = 'flex items-center justify-between px-3.5 py-2.5 mb-1 rounded-xl bg-emerald-950/45 border border-emerald-500/45 shadow-sm';
+                    const ptClass = pt > 0 ? 'text-emerald-300 font-semibold' : 'text-zinc-300 font-medium';
+                    row.innerHTML = `
+                        <span class="text-xs sm:text-sm text-zinc-100 font-medium">${day}日（今日）</span>
+                        <span class="clock-font text-xs sm:text-sm ${ptClass}">${pt}pt <span class="text-[11px] text-zinc-400">(${pt}m)</span></span>
+                    `;
+                } else {
+                    // 前日以降はコンパクトに小さく表示（前日ラベル付き）
+                    row.className = 'flex items-center justify-between px-2.5 py-1 rounded-lg bg-zinc-950/40 border border-zinc-800/40';
+                    const ptClass = pt > 0 ? 'text-emerald-400/90 font-medium' : 'text-zinc-600';
+                    const dayLabel = isYesterday ? `${day}日（前日）` : `${day}日`;
+                    row.innerHTML = `
+                        <span class="text-[10px] text-zinc-400">${dayLabel}</span>
+                        <span class="clock-font text-[10px] ${ptClass}">${pt}pt <span class="text-[9px] text-zinc-600">(${pt}m)</span></span>
+                    `;
+                }
+                listContainer.appendChild(row);
+            });
+
+            document.getElementById('log-month-subtotal').textContent = `月間合計: ${monthSubtotal.toLocaleString()}pt (${monthSubtotal.toLocaleString()}m)`;
+        }
+
+        function openDailyModal() {
+            const now = new Date();
+            state.logViewYear = now.getFullYear();
+            state.logViewMonth = now.getMonth() + 1;
+
+            updateJourneyVisual();
+            renderMonthlyLogList();
+            document.getElementById('backup-io-box').classList.add('hidden');
+
+            const modal = document.getElementById('daily-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDailyModal() {
+            const modal = document.getElementById('daily-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 11. プレミアム買い切り（380円）＆ バックアップ引き継ぎ機能
+        // ==========================================
+        function openPremiumModal() {
+            const purchaseArea = document.getElementById('purchase-action-area');
+            const unlockedArea = document.getElementById('already-unlocked-area');
+            const feedback = document.getElementById('license-feedback');
+            feedback.textContent = '';
+
+            if (state.isPremium) {
+                purchaseArea.classList.add('hidden');
+                unlockedArea.classList.remove('hidden');
+            } else {
+                purchaseArea.classList.remove('hidden');
+                unlockedArea.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('premium-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePremiumModal() {
+            const modal = document.getElementById('premium-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function unlockPremium() {
+            state.isPremium = true;
+            saveDailyData();
+            renderCategoryTabs();
+            updateJourneyVisual();
+            closePremiumModal();
+            showBannerMessage('✨ プレミアム全解放（600語・全ルート）が有効になりました！', 3200);
+        }
+
+        function resetFreeDemo() {
+            state.isPremium = false;
+            state.currentCategory = 'basic';
+            state.selectedRoute = 'fukuoka';
+            saveDailyData();
+            renderCategoryTabs();
+            updateJourneyVisual();
+            closePremiumModal();
+            nextWord();
+            showBannerMessage('無料お試し版の状態に戻しました', 2400);
+        }
+
+        let backupMode = 'export';
+        function showBackupBox(mode) {
+            backupMode = mode;
+            const box = document.getElementById('backup-io-box');
+            const desc = document.getElementById('backup-io-desc');
+            const input = document.getElementById('backup-code-input');
+            const actionBtn = document.getElementById('backup-action-btn');
+            const feedback = document.getElementById('backup-feedback');
+
+            feedback.textContent = '';
+            box.classList.remove('hidden');
+
+            if (mode === 'export') {
+                desc.textContent = '以下の引き継ぎコードをコピーしてメモ帳などに保存してください。別の端末やブラウザで復元できます。';
+                const backupPayload = {
+                    p: state.points,
+                    l: state.dailyPointsLog,
+                    m: state.mistakeIds,
+                    pr: state.isPremium ? 1 : 0
+                };
+                input.value = btoa(unescape(encodeURIComponent(JSON.stringify(backupPayload))));
+                input.readOnly = true;
+                actionBtn.textContent = 'コピーする';
+            } else {
+                desc.textContent = '保存していた引き継ぎコードを貼り付けて「復元を実行」を押してください。';
+                input.value = '';
+                input.readOnly = false;
+                actionBtn.textContent = '復元を実行';
+            }
+        }
+
+        function handleBackupAction() {
+            const input = document.getElementById('backup-code-input');
+            const feedback = document.getElementById('backup-feedback');
+
+            if (backupMode === 'export') {
+                input.select();
+                try {
+                    document.execCommand('copy');
+                    feedback.textContent = 'コピーしました！';
+                } catch (e) {
+                    feedback.textContent = 'テキストを選択してコピーしてください';
+                }
+            } else {
+                const rawCode = input.value.trim();
+                if (!rawCode) {
+                    feedback.textContent = 'コードを入力してください';
+                    return;
+                }
+                try {
+                    const decoded = JSON.parse(decodeURIComponent(escape(atob(rawCode))));
+                    if (typeof decoded.p === 'number') state.points = decoded.p;
+                    if (decoded.l && typeof decoded.l === 'object') state.dailyPointsLog = decoded.l;
+                    if (Array.isArray(decoded.m)) {
+                        state.mistakeIds = decoded.m.filter(id => VOCAB_MAP.has(id)).slice(0, MAX_MISTAKE_STOCK);
+                    }
+                    if (decoded.pr === 1) state.isPremium = true;
+
+                    saveDailyData();
+                    renderProgressDots();
+                    renderCategoryTabs();
+                    updateJourneyVisual();
+                    renderMonthlyLogList();
+                    feedback.textContent = '学習データを復元しました！';
+                } catch (e) {
+                    feedback.textContent = '無効な引き継ぎコードです';
+                }
+            }
+        }
+
+        // ==========================================
+        // 12. 自動切替モード（ON/OFF）
+        // ==========================================
+        function toggleAutoMode() {
+            state.autoMode = !state.autoMode;
+            const dot = document.getElementById('auto-mode-dot');
+            const label = document.getElementById('auto-mode-label');
+
+            if (state.autoMode) {
+                dot.classList.remove('bg-zinc-600');
+                dot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_rgba(52,211,153,0.7)]');
+                label.textContent = '自動切替: ON';
+                if (state.mode === 'recheck_done') {
+                    state.mode = 'normal';
+                }
+                nextWord();
+            } else {
+                clearAutoStepTimers();
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                dot.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_rgba(52,211,153,0.7)]');
+                dot.classList.add('bg-zinc-600');
+                label.textContent = '自動切替: OFF';
+                if (state.mode !== 'recheck_done') {
+                    nextWord();
+                }
+            }
+        }
+
+        // ==========================================
+        // 13. 初期化・イベントリスナー登録
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            loadOrInitDailyData();
+            renderCategoryTabs();
+            renderProgressDots();
+            nextWord();
+
+            document.querySelectorAll('.cat-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchCategory(btn.getAttribute('data-cat'));
+                });
+            });
+
+            document.getElementById('go-btn').addEventListener('click', handleGoClick);
+            document.getElementById('choice-btn-0').addEventListener('click', () => handleChoice(0));
+            document.getElementById('choice-btn-1').addEventListener('click', () => handleChoice(1));
+            document.getElementById('send-to-review-btn').addEventListener('click', handleSendToReview);
+            document.getElementById('next-word-manual-btn').addEventListener('click', handleManualNextTap);
+
+            document.getElementById('speaker-mute-btn').addEventListener('click', toggleAutoMute);
+
+            document.getElementById('continue-practice-btn').addEventListener('click', () => {
+                state.mode = 'normal';
+                nextWord();
+            });
+
+            document.getElementById('open-daily-btn').addEventListener('click', openDailyModal);
+            document.getElementById('close-daily-btn').addEventListener('click', closeDailyModal);
+            document.getElementById('modal-done-btn').addEventListener('click', closeDailyModal);
+            document.getElementById('daily-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'daily-modal') closeDailyModal();
+            });
+
+            document.getElementById('route-fukuoka-btn').addEventListener('click', () => {
+                state.selectedRoute = 'fukuoka';
+                saveDailyData();
+                updateJourneyVisual();
+            });
+            document.getElementById('route-tokyo-btn').addEventListener('click', () => {
+                if (!state.isPremium) {
+                    closeDailyModal();
+                    openPremiumModal();
+                    return;
+                }
+                state.selectedRoute = 'tokyo';
+                saveDailyData();
+                updateJourneyVisual();
+            });
+
+            document.getElementById('prev-month-btn').addEventListener('click', () => {
+                state.logViewMonth--;
+                if (state.logViewMonth < 1) {
+                    state.logViewMonth = 12;
+                    state.logViewYear--;
+                }
+                renderMonthlyLogList();
+            });
+            document.getElementById('next-month-btn').addEventListener('click', () => {
+                state.logViewMonth++;
+                if (state.logViewMonth > 12) {
+                    state.logViewMonth = 1;
+                    state.logViewYear++;
+                }
+                renderMonthlyLogList();
+            });
+
+            // バックアップ・引き継ぎイベント
+            document.getElementById('export-backup-btn').addEventListener('click', () => showBackupBox('export'));
+            document.getElementById('toggle-import-btn').addEventListener('click', () => showBackupBox('import'));
+            document.getElementById('backup-action-btn').addEventListener('click', handleBackupAction);
+
+            // プレミアム買い切りモーダルイベント
+            document.getElementById('plan-status-btn').addEventListener('click', openPremiumModal);
+            document.getElementById('close-premium-btn').addEventListener('click', closePremiumModal);
+            document.getElementById('premium-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'premium-modal') closePremiumModal();
+            });
+            document.getElementById('buy-premium-btn').addEventListener('click', unlockPremium);
+            document.getElementById('activate-key-btn').addEventListener('click', () => {
+                const key = document.getElementById('license-key-input').value.trim().toUpperCase();
+                const feedback = document.getElementById('license-feedback');
+                if (key === 'HANGUL380' || key === 'HANGUL480' || key === 'KOREA2026' || key === 'PREMIUM') {
+                    unlockPremium();
+                } else {
+                    feedback.textContent = '合言葉が一致しません（テスト用: HANGUL380）';
+                }
+            });
+            document.getElementById('reset-free-demo-btn').addEventListener('click', resetFreeDemo);
+
+            document.getElementById('auto-mode-btn').addEventListener('click', toggleAutoMode);
+
+            // PWA（ホーム画面追加時のアプリアイコン・マニフェスト自動生成 ＆ ストレージ永続化）
+            setupPWAAndPersistence();
+        });
+
+        // ==========================================
+        // 14. PWA（ホーム画面アプリ化）＆ ログ永続化保護
+        // ==========================================
+        function setupPWAAndPersistence() {
+            // 1. 端末のストレージ自動削除を防ぐ永続化リクエスト
+            if (navigator.storage && navigator.storage.persist) {
+                navigator.storage.persist().catch(() => {});
+            }
+
+            // 2. 単一HTMLのまま専用アプリアイコン＆Web App Manifestを動的生成
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    // 背景（ダークグラデーション）
+                    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                    grad.addColorStop(0, '#18181b');
+                    grad.addColorStop(1, '#09090b');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, 512, 512);
+
+                    // 外枠の控えめなエメラルドライン
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                    ctx.lineWidth = 14;
+                    ctx.strokeRect(24, 24, 464, 464);
+
+                    // 中央のハングル文字「한」
+                    ctx.fillStyle = '#fafafa';
+                    ctx.font = '600 220px "Noto Sans KR", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('한', 256, 240);
+
+                    // 下部のエメラルドアクセントドット
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(256, 405, 14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const iconDataUrl = canvas.toDataURL('image/png');
+                    const appleIconLink = document.getElementById('apple-touch-icon-link');
+                    if (appleIconLink) appleIconLink.href = iconDataUrl;
+
+                    const manifestObj = {
+                        name: 'ハングル習得スクリーンセーバー',
+                        short_name: 'ハングル時計',
+                        start_url: '.',
+                        display: 'standalone',
+                        background_color: '#09090b',
+                        theme_color: '#09090b',
+                        icons: [
+                            {
+                                src: iconDataUrl,
+                                sizes: '512x512',
+                                type: 'image/png',
+                                purpose: 'any maskable'
+                            }
+                        ]
+                    };
+                    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                    const manifestLink = document.getElementById('pwa-manifest-link');
+                    if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+                }
+            } catch (e) {
+                console.warn('PWA setup skipped:', e);
+            }
+        }
+    </script>
+</body>
+</html>
